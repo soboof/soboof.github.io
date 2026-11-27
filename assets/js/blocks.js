@@ -37,6 +37,8 @@
   /* ── cleaning ─────────────────────────────────────────────────────────── */
   const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const pick = (v, list, dflt) => (list.includes(v) ? v : dflt);
+  /** The ids a 3D slot in an added section can take (the slot's settings are kept under it, as a section's are under its id). */
+  const SLOT_IDS = ['added-1', 'added-2', 'added-3'];
   const str = (v, max) => String(v == null ? '' : v).slice(0, max || LIMITS.line);
 
   /** A colour: '' (the theme's), a theme colour by name, or a #rrggbb picked by hand. */
@@ -98,9 +100,20 @@
     return out.join('').replace(/^(\s*<br>)+|(<br>\s*)+$/g, '').trim().slice(0, LIMITS.html);
   }
 
+  /* Words that run over the elements beside them: the box `w`% of the width it has, growing right, both sides or
+     left, the growth given back by negative margins so nothing beside it moves (as site-edits.js does for the page's own). */
+  function cleanSpan(v) {
+    if (!v || typeof v !== 'object' || typeof v.w !== 'number' || !isFinite(v.w)) return null;
+    return { w: Math.round(Math.min(400, Math.max(110, v.w))), dir: v.dir === 'both' || v.dir === 'left' ? v.dir : 'right' };
+  }
+  function spanCss(s) {
+    const grow = s.w - 100, left = s.dir === 'left' ? grow : s.dir === 'both' ? grow / 2 : 0, right = grow - left;
+    return [['width', s.w + '%'], ['max-width', 'none'], ['margin-left', -left + '%'], ['margin-right', -right + '%']];
+  }
   function cleanItem(it) {
     if (!it || typeof it !== 'object') return null;
-    const base = { align: pick(it.align, ['', 'left', 'center', 'right'], ''), color: cleanColor(it.color), ...(cleanZ(it.z) != null ? { z: it.z } : {}) };
+    const span = it.t === 'heading' || it.t === 'text' ? cleanSpan(it.span) : null;
+    const base = { align: pick(it.align, ['', 'left', 'center', 'right'], ''), color: cleanColor(it.color), ...(cleanZ(it.z) != null ? { z: it.z } : {}), ...(span ? { span } : {}) };
     switch (it.t) {
       case 'heading': {
         const size = typeof it.size === 'number' && it.size >= 10 && it.size <= 160 ? Math.round(it.size) : pick(it.size, ['', 's', 'm', 'l', 'xl'], '');
@@ -116,6 +129,13 @@
         return { t: 'image', src: cleanSrc(it.src), alt: str(it.alt, 160), caption: str(it.caption, 200),
           ratio: pick(it.ratio, ['', '1/1', '4/3', '16/9', '3/4'], ''), fit: pick(it.fit, ['cover', 'contain'], 'cover'),
           radius: pick(it.radius, ['', 'none', 'round'], ''), href: cleanHref(it.href), ...base };
+      case 'button':
+        return { t: 'button', label: str(it.label, 80).replace(/[<>]/g, '') || 'Button', href: cleanHref(it.href),
+          style: pick(it.style, ['filled', 'outline', 'plain'], 'filled'), size: pick(it.size, ['s', 'm', 'l'], 'm'), ...base };
+      case 'slot':
+        /* A 3D slot the homepage's model docks in, as it does in a section's own rail. */
+        if (!SLOT_IDS.includes(it.id)) return null;
+        return { t: 'slot', id: it.id, h: pick(it.h, ['s', 'm', 'l'], 'm'), ...base };
       default: return null;
     }
   }
@@ -132,7 +152,8 @@
     const bg = TOKENS.includes(b.bg) || /^#[0-9a-f]{6}$/i.test(String(b.bg || '')) ? String(b.bg).toLowerCase() : pick(b.bg, ['', 'surface', 'panel'], '');
     return {
       id: b.id,
-      after: /^(top|end|[A-Za-z][\w-]{0,60})$/.test(String(b.after || '')) ? String(b.after) : 'end',
+      /* After a section's id, another added section's, 'top', 'end', or one element of the page ("el:<its key>"). */
+      after: /^(top|end|[A-Za-z][\w-]{0,60}|el:[tic]:[A-Za-z0-9_.-]{1,40})$/.test(String(b.after || '')) ? String(b.after) : 'end',
       bg, width: pick(b.width, ['site', 'narrow', 'wide', 'full'], 'site'), pad: pick(b.pad, ['s', 'm', 'l'], 'm'),
       ...(b.hidden ? { hidden: true } : {}),
       ...(cleanZ(b.z) != null ? { z: b.z } : {}),
@@ -141,8 +162,12 @@
   }
   function cleanBlocks(list) {
     const seen = new Set();
-    return (Array.isArray(list) ? list : []).slice(0, LIMITS.blocks).map(cleanBlock)
+    const out = (Array.isArray(list) ? list : []).slice(0, LIMITS.blocks).map(cleanBlock)
       .filter(b => b && !seen.has(b.id) && seen.add(b.id));
+    /* A slot id belongs to one place on the page: a second one is dropped. */
+    const slots = new Set();
+    for (const b of out) for (const r of b.rows) for (const c of r.cols) c.items = c.items.filter(it => it.t !== 'slot' || (!slots.has(it.id) && slots.add(it.id)));
+    return out;
   }
 
   /* ── drawing ──────────────────────────────────────────────────────────── */
@@ -157,7 +182,9 @@
   /** One item. `at` is [row, column, item], written on it so the editor can find it in the model. A picture not chosen yet is a placeholder while editing and nothing on the published page. */
   function renderItem(it, at, edit) {
     const pos = ` data-bi="${at.join('.')}"`;
-    const zs = it.z != null ? [['position', 'relative'], ['z-index', String(it.z)]] : [];
+    /* A span lies over what is beside it, so it stands in front of it unless it was given a layer of its own. */
+    const zs = [...(it.span ? spanCss(it.span) : []),
+      ...(it.z != null ? [['position', 'relative'], ['z-index', String(it.z)]] : it.span ? [['position', 'relative'], ['z-index', '1']] : [])];
     const align = it.align ? ['text-align', it.align] : null;
     if (it.t === 'heading') {
       const fs = typeof it.size === 'number' ? it.size + 'px' : HEAD_SIZE[it.size] || '';
@@ -174,6 +201,13 @@
       const kick = it.kicker ? `<div class="sbf-card-kicker" data-bf="kicker">${esc(it.kicker)}</div>` : '';
       return `<${tag} class="sbf-item sbf-card${it.style ? ' is-' + it.style : ''}"${pos}${href}${style([['--tint', colorCss(it.color)], align || ['', ''], ...zs])}>` +
         `${media}<div class="sbf-card-body">${kick}<h3 class="sbf-card-title" data-bf="title">${it.title || ''}</h3><div class="sbf-card-text" data-bf="html">${it.html || ''}</div></div></${tag}>`;
+    }
+    if (it.t === 'button') {
+      const href = it.href ? ` href="${esc(it.href)}"${/^https?:/i.test(it.href) ? ' target="_blank" rel="noopener"' : ''}` : '';
+      return `<div class="sbf-item sbf-btns"${pos}${style([align || ['', ''], ...zs])}><a class="sbf-btn is-${it.style} s-${it.size}"${href} data-bf="label"${style([['--tint', colorCss(it.color)]])}>${esc(it.label)}</a></div>`;
+    }
+    if (it.t === 'slot') {
+      return `<div class="sbf-item sbf-slot h-${it.h}"${pos} data-sbf-slot="${esc(it.id)}"${style(zs)}>${edit ? '<span class="sbf-slot-tag">◈ 3D slot</span>' : ''}</div>`;
     }
     if (it.t === 'image') {
       if (!it.src && !edit) return '';
@@ -193,7 +227,9 @@
   function sectionAttrs(b) {
     const bg = b.bg === 'surface' || b.bg === 'panel' ? `var(--${b.bg})` : colorCss(b.bg);
     const st = [bg ? `--sbf-bg:${bg}` : '', b.z != null ? `z-index:${b.z}` : ''].filter(Boolean).join(';');
-    return { cls: `sbf-block w-${b.width} p-${b.pad}${bg ? ' has-bg' : ''}`, style: st };
+    /* One standing after an element of the page (not a section) is inline: it takes that place's width. */
+    const inline = String(b.after).startsWith('el:') ? ' sbf-inline' : '';
+    return { cls: `sbf-block w-${b.width} p-${b.pad}${bg ? ' has-bg' : ''}${inline}`, style: st };
   }
   /** A whole section, as it is written into the page. */
   function render(b, edit) {
@@ -251,7 +287,14 @@
     text: () => ({ t: 'text', html: 'Words for this column. Click to type.', size: '', align: '', color: '' }),
     card: () => ({ t: 'card', title: 'Card title', html: 'A line or two about it.', img: '', alt: '', shape: 'square', href: '', style: '', kicker: '', align: '', color: '' }),
     image: () => ({ t: 'image', src: '', alt: '', caption: '', ratio: '', fit: 'cover', radius: '', href: '', align: '', color: '' }),
+    button: () => ({ t: 'button', label: 'A button', href: '', style: 'filled', size: 'm', align: '', color: '' }),
   };
+  const newSlot = id => ({ t: 'slot', id, h: 'm', align: '', color: '' });
+  /** The slot ids sections already use, and the next one free (null when all three are taken). */
+  const slotsIn = list => list.flatMap(b => b.rows.flatMap(r => r.cols.flatMap(c => c.items.filter(it => it.t === 'slot').map(it => it.id))));
+  const freeSlot = list => SLOT_IDS.find(id => !slotsIn(list).includes(id)) || null;
+  /** A section of one column holding one item, standing after an element of the page ("el:<key>"). */
+  const blockWith = (after, item) => ({ id: newId(), after, bg: '', width: 'site', pad: 's', rows: [{ gap: 'm', align: 'start', cols: [{ span: 12, items: [item] }] }] });
   /** Column layouts a row can take: the spans, left to right. */
   const LAYOUTS = [[12], [6, 6], [4, 4, 4], [3, 3, 3, 3], [8, 4], [4, 8], [3, 6, 3]];
   /** Whole sections to start from. */
@@ -268,5 +311,5 @@
   }
 
   return { cleanZ, TOKENS, TOKEN_NAMES, LAYOUTS, STARTERS, NEW, LIMITS, cleanHtml, cleanSrc, cleanHref, cleanColor, colorCss, cleanItem, cleanBlock, cleanBlocks,
-    render, renderRows, renderItem, sectionAttrs, sectionSpan, placeInHtml, newBlock, newId };
+    render, renderRows, renderItem, sectionAttrs, sectionSpan, placeInHtml, newBlock, newId, cleanSpan, spanCss, SLOT_IDS, newSlot, slotsIn, freeSlot, blockWith };
 });

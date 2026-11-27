@@ -226,12 +226,19 @@
   const thingFor = s => (s && s.kind === 'figure' && s.figure) ? figureThing(s.figure) : modelThing((s && s.model) || DEFAULT_MODEL);
 
   /* ── where the slots are ──────────────────────────────────────────────── */
+  /* The page's own slots, then any 3D slot put in a section added in Studio
+     (assets/js/blocks.js, .sbf-slot): the model docks in those too, and its
+     settings are kept under the slot's id as a section's are under its own. */
+  let ALL = STATES;
   function getSections(){
-    return STATES.map(s=>{
+    const own = STATES.map(s=>{
       const sectEl = s.id==='hero' ? document.querySelector('.hero') : document.getElementById(s.id);
       const railEl = sectEl ? sectEl.querySelector('.model-rail') : null;
       return { sectEl, railEl };
     });
+    const extra = Array.from(document.querySelectorAll('.sbf-slot[data-sbf-slot]'));
+    ALL = STATES.concat(extra.map(el => ({ id: el.dataset.sbfSlot, color:[0.91,0.77,0.28], wire:0, rotY:0.005, label:'SHADED · GOLD', hex:'#e8c547', scale:1.0 })));
+    return own.concat(extra.map(el => ({ sectEl: el.closest('section'), railEl: el })));
   }
   let sections = getSections();
 
@@ -339,7 +346,7 @@
   const focus = { x: 0, y: 0, until: 0 };
   function trigger(slotId, does, rect) {
     const idx = activeIndex();
-    if (STATES[idx].id !== slotId || still) return;
+    if (ALL[idx].id !== slotId || still) return;
     if (does === 'look') {
       if (rect) { const w = toWorld(rect.left + rect.width / 2, rect.top + rect.height / 2); focus.x = w.x; focus.y = w.y; focus.until = performance.now() + 2200; }
       return;
@@ -397,16 +404,20 @@
   const VIEW_PITCH = { front: 0, angle: 0.35, top: Math.PI / 2, side: 0.1 };
   const keyedQ = [];
   let lastT = performance.now();
-  let kTime = 0, kPlay = -1, lastSlot = null, lastNear = false;
+  let kTime = 0, kPlay = -1, lastSlot = null, lastNear = false, frames = 0;
 
   function tick(now){
     const dtMs = Math.min(50, (now || performance.now()) - lastT);
     lastT = now || performance.now();
     const dt = dtMs / 1000;
     const isDay = document.body.classList.contains('day');
+    /* Sections added in Studio come and go while it edits: look for their slots again now and then. */
+    if (++frames % 30 === 0) sections = getSections();
     const idx = activeIndex();
-    const baseTgt = STATES[idx];
-    const s = SLOTS[baseTgt.id] || null;
+    const baseTgt = ALL[idx] || STATES[0];
+    /* A slot deleted in Studio (its column gone) plays nothing. */
+    const railGone = !sections[idx] || !sections[idx].railEl || getComputedStyle(sections[idx].railEl).display === 'none';
+    const s = railGone ? { hidden: true } : SLOTS[baseTgt.id] || null;
 
     /* What this section's slot is: the scene's own look, or the slot's. */
     let tgt = (isDay && idx===0)
@@ -583,7 +594,7 @@
     getSlots: () => SLOTS,
     /** Put a draft of the slots on the page as it is drawn. */
     setSlots(slots) { SLOTS = slots || {}; },
-    active: () => STATES[activeIndex()].id,
+    active: () => (ALL[activeIndex()] || STATES[0]).id,
     trigger,
     pose: {
       /** Start posing the figure a slot plays: resolves to its bones once it is loaded. */

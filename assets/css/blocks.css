@@ -80,3 +80,35 @@ a.sbf-card:hover .sbf-card-media img{transform:scale(1.04);transition:transform 
   aspect-ratio:4/3;border:1px dashed var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;
   font-family:var(--ff-m);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);
 }
+
+/* A button (an item): filled, outline or a plain link, in the accent unless tinted. */
+.sbf-btns{display:block}
+.sbf-btn{
+  --tint:var(--accent);
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;text-decoration:none;
+  font-family:var(--ff-m, 'DM Mono', monospace);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  padding:13px 22px;border-radius:2px;border:1px solid var(--tint);transition:filter .15s,background .15s,color .15s;
+}
+.sbf-btn.is-filled{background:var(--tint);color:var(--bg)}
+.sbf-btn.is-filled:hover{filter:brightness(1.08);text-decoration:none}
+.sbf-btn.is-outline{background:transparent;color:var(--tint)}
+.sbf-btn.is-outline:hover{background:color-mix(in srgb, var(--tint) 12%, transparent);text-decoration:none}
+.sbf-btn.is-plain{background:none;border-color:transparent;color:var(--tint);padding-left:0;padding-right:0}
+.sbf-btn.is-plain:hover{text-decoration:underline}
+.sbf-btn.s-s{font-size:10px;padding:9px 14px}
+.sbf-btn.s-l{font-size:13px;padding:17px 30px}
+.sbf-btn.is-plain.s-s,.sbf-btn.is-plain.s-l{padding-left:0;padding-right:0}
+
+/* A 3D slot in an added section: an empty column the homepage's model docks in. Framed only while editing. */
+.sbf-slot{position:relative;min-height:340px;pointer-events:none}
+.sbf-slot.h-s{min-height:220px}.sbf-slot.h-l{min-height:520px}
+.sbf-slot-tag{
+  position:absolute;left:50%;top:10px;transform:translateX(-50%);white-space:nowrap;
+  font-family:var(--ff-m, 'DM Mono', monospace);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  padding:5px 9px;border-radius:999px;color:var(--bg);background:var(--accent);
+}
+.sbf-editing .sbf-slot{pointer-events:auto;cursor:pointer;outline:1px dashed var(--accent);outline-offset:-1px}
+
+/* A section standing after an element of the page sits in its place: its width, a full row of a grid, a whole line of a row of buttons. */
+.sbf-block.sbf-inline{max-width:none;width:100%;margin:0;padding-left:0;padding-right:0;grid-column:1 / -1;flex:1 1 100%}
+.sbf-block.sbf-inline.p-s{padding-top:16px;padding-bottom:16px}

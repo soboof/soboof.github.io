@@ -130,7 +130,7 @@
   function ensureStyle() {
     if (styled) return;
     styled = true;
-    const css = ['[data-sbf-hidden]{display:none!important}',
+    const css = ['[data-sbf-hidden],[data-sbf-del]{display:none!important}', '.sbf-span{position:relative;z-index:1}',
       '@media(min-width:901px){[data-sbf-size="wide"]{grid-column:span 2}[data-sbf-size="full"]{grid-column:1/-1}' +
       [1, 2, 3, 4, 5, 6].map(n => `[data-sbf-cols="${n}"]{grid-template-columns:repeat(${n},minmax(0,1fr))!important}`).join('') + '}'].join('\n');
     const st = document.createElement('style');
@@ -202,7 +202,11 @@
           const first = own()[0];
           if (lastTop) lastTop.after(b.el); else if (first) first.before(b.el);
           lastTop = b.el;
-        } else if (b.after !== 'end' && document.getElementById(b.after) && (!/^b-/.test(b.after) || placed.has(b.after))) {
+        } else if (/^el:/.test(b.after) && layerEl(b.after.slice(3))) {
+          /* After one element of the page (a picture: after its figure, so a card has no empty frame left in it). */
+          const t = layerEl(b.after.slice(3));
+          (t.tagName === 'IMG' ? t.closest('figure') || t : t).after(b.el);
+        } else if (b.after !== 'end' && !/^el:/.test(b.after) && document.getElementById(b.after) && (!/^b-/.test(b.after) || placed.has(b.after))) {
           document.getElementById(b.after).after(b.el);
         } else if (b.after === 'end' || pass === 2 || !document.getElementById(b.after)) {
           const foot = document.querySelector('body > footer') || document.querySelector('footer');
@@ -218,6 +222,8 @@
     applyText(p.text, p.img);
     applyCards(p.cards);
     applyLayout(p.layout);
+    applyDel(p.del);
+    applySpan(p.span);
     applyZ(p.z);
     /* An added section, or something in one, may carry a layer of its own (assets/js/blocks.js). */
     if (document.querySelector('section.sbf-block[style*="z-index"], .sbf-block [style*="z-index"]')) layering(true);
@@ -281,6 +287,65 @@
     }
   }
 
+  /* ── deleted ──────────────────────────────────────────────────────────────
+     Elements deleted in Studio (`del`, by key: words t:, a picture i:, a card
+     c:, a section's 3D slot r:<its id>): taken off the page with their space
+     closed up, not hidden in place. A picture takes its figure with it; a
+     slot its column and the room its section kept for it. Each comes back
+     from Studio's Deleted list. */
+  const KEY_DEL = /^(t|i|c|r):[A-Za-z0-9_.:-]{1,80}$/;
+  let delDone = [];
+  function applyDel(del) {
+    ensureStyle();
+    for (const el of delDone) el.removeAttribute('data-sbf-del');
+    delDone = [];
+    const hero = document.querySelector('.hero');
+    const secs = index().sections.concat(hero ? [{ id: 'hero', el: hero, rail: hero.querySelector(':scope > .model-rail') }] : []).filter(s => s.el && s.rail);
+    for (const s of secs) {
+      if (s.el.dataset.sbfRailSide) { s.el.classList.add('rail-' + s.el.dataset.sbfRailSide); delete s.el.dataset.sbfRailSide; }
+    }
+    const list = (Array.isArray(del) ? del : []).filter(k => typeof k === 'string' && KEY_DEL.test(k));
+    for (const k of list) {
+      if (k.startsWith('r:')) {
+        const s = secs.find(x => x.id === k.slice(2));
+        if (!s) continue;
+        s.rail.setAttribute('data-sbf-del', ''); delDone.push(s.rail);
+        const side = s.el.classList.contains('rail-left') ? 'left' : s.el.classList.contains('rail-right') ? 'right' : '';
+        if (side) { s.el.dataset.sbfRailSide = side; s.el.classList.remove('rail-' + side); }
+        continue;
+      }
+      const el = layerEl(k);
+      if (!el) continue;
+      const box = el.tagName === 'IMG' ? el.closest('figure') || el : el;
+      box.setAttribute('data-sbf-del', ''); delDone.push(box);
+    }
+    placeBlocks();
+    window.dispatchEvent(new Event('resize'));
+  }
+
+  /* ── words running over what is beside them ───────────────────────────────
+     `span` (by a words' key): its box made w% of the width it has, growing
+     right, both sides or left, the growth given back by negative margins, so
+     nothing beside it moves and the words lie over it, in front unless their
+     layer (applyZ, after) says otherwise. */
+  let spanDone = [];
+  function applySpan(span) {
+    ensureStyle();
+    for (const el of spanDone) { for (const p of ['width', 'max-width', 'margin-left', 'margin-right']) el.style.removeProperty(p); el.classList.remove('sbf-span'); }
+    spanDone = [];
+    for (const [k, v] of Object.entries(span || {})) {
+      if (!/^t:[A-Za-z0-9_.-]{1,80}$/.test(k) || !v || typeof v.w !== 'number' || !isFinite(v.w)) continue;
+      const el = layerEl(k);
+      if (!el) continue;
+      const w = Math.round(Math.min(400, Math.max(110, v.w))), grow = w - 100;
+      const left = v.dir === 'left' ? grow : v.dir === 'both' ? grow / 2 : 0;
+      el.style.width = w + '%'; el.style.maxWidth = 'none';
+      el.style.marginLeft = -left + '%'; el.style.marginRight = -(grow - left) + '%';
+      el.classList.add('sbf-span');
+      spanDone.push(el);
+    }
+  }
+
   function read() {
     try { const el = document.getElementById('sbf-site'); return el ? JSON.parse(el.textContent) : null; } catch (e) { return null; }
   }
@@ -288,5 +353,5 @@
   index();
   if (site.page && Object.keys(site.page).length) apply(site.page);
 
-  window.SBF = { hash, cleanHtml, cleanSrc, index, apply, applyText, applyCards, applyLayout, applyZ, layering, layerEl, placeBlocks, site };
+  window.SBF = { hash, cleanHtml, cleanSrc, index, apply, applyText, applyCards, applyLayout, applyZ, applyDel, applySpan, layering, layerEl, placeBlocks, site };
 })();
