@@ -11,6 +11,9 @@
           "about",
           "more",
           "contact"
+        ],
+        "hidden": [
+          "more"
         ]
       },
       "span": {
@@ -580,6 +583,15 @@
     "superadobe": {
       "kind": "model",
       "model": "pythagoras.obj"
+    },
+    "contact": {
+      "kind": "figure",
+      "model": "pythagoras.obj",
+      "figure": "lil-lobster",
+      "motion": "idle",
+      "hover": "spin",
+      "interact": "none",
+      "speed": 0.6
     }
   },
   "theme": {
