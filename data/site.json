@@ -12,6 +12,24 @@
           "more",
           "contact"
         ]
+      },
+      "span": {
+        "t:1pmkwkg": {
+          "w": 120,
+          "dir": "right"
+        }
+      },
+      "z": {
+        "c:mpup0f": -1,
+        "t:1mg4zpf.1": -1,
+        "t:tqxo17": -1,
+        "t:e5xfip": -1,
+        "c:1napu21": -1,
+        "c:8iaeqs": -1,
+        "t:asjqi7": -1
+      },
+      "text": {
+        "t:1pmkwkg": "<span class=\"line2\" style=\"font-size: 44px\">Soboof&nbsp;<span style=\"font-weight: normal;\">Deign studio</span></span>"
       }
     }
   },
@@ -20,30 +38,553 @@
       "kind": "figure",
       "figure": "tn",
       "interact": "pointer",
-      "hover": "spin",
       "size": 0.7,
-      "view": "angle"
+      "view": "angle",
+      "hover": "nod",
+      "keys": {
+        "figure": "tn",
+        "bones": [
+          "tetrahedron_00",
+          "triangularprism_01",
+          "octahedron_02L",
+          "rhombicuboctahedron_04",
+          "sphenocorona_05L",
+          "sphenomegacorona_06L",
+          "tetrahedron_07L",
+          "tetrahedron_08L",
+          "squareantiprism_26L",
+          "squareantiprism_27R",
+          "triangularprism_28L",
+          "triangularprism_29R",
+          "squareantiprism_32L",
+          "squarepyramid_34L",
+          "squareantiprism_35R",
+          "squarepyramid_37R",
+          "tetrahedron_38R",
+          "tetrahedron_39R",
+          "tetrahedron_40R",
+          "tetrahedron_41L",
+          "tetrahedron_42L",
+          "tetrahedron_43L",
+          "sphenocorona_46L",
+          "sphenocorona_47R",
+          "octahedron_49R",
+          "octahedron_51L",
+          "tetrahedron_52L",
+          "tetrahedron_53R",
+          "rhombicuboctahedron_04001",
+          "rhombicuboctahedron_04001001",
+          "triangularprism_29001R",
+          "triangularprism_28001L"
+        ],
+        "clip": {
+          "d": 2.2,
+          "k": [
+            {
+              "t": 0,
+              "q": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                [
+                  0.14785,
+                  -0.23042,
+                  0.18986,
+                  0.94287
+                ],
+                null,
+                null,
+                [
+                  -0.11568,
+                  0.4666,
+                  0.34207,
+                  0.8074
+                ],
+                [
+                  0.12462,
+                  -0.05499,
+                  0.01856,
+                  0.99051
+                ],
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ]
+            },
+            {
+              "t": 0.9,
+              "q": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                [
+                  0.03694,
+                  -0.04151,
+                  -0.33136,
+                  0.94187
+                ],
+                null,
+                null,
+                [
+                  -0.7626,
+                  0.15297,
+                  -0.06859,
+                  0.62477
+                ],
+                [
+                  -0.03068,
+                  0.16346,
+                  -0.29659,
+                  0.94041
+                ],
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ]
+            },
+            {
+              "t": 1.1,
+              "q": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                [
+                  0.04553,
+                  -0.07046,
+                  -0.29584,
+                  0.95155
+                ],
+                null,
+                null,
+                [
+                  -0.60149,
+                  0.27007,
+                  0.10576,
+                  0.74437
+                ],
+                [
+                  -0.26485,
+                  0.21661,
+                  -0.17558,
+                  0.9231
+                ],
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ]
+            },
+            {
+              "t": 1.36,
+              "q": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                [
+                  0.05655,
+                  -0.10785,
+                  -0.24867,
+                  0.9609
+                ],
+                null,
+                null,
+                [
+                  -0.71364,
+                  0.23896,
+                  -0.15576,
+                  0.63981
+                ],
+                [
+                  -0.1143,
+                  0.11003,
+                  -0.13495,
+                  0.97807
+                ],
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ]
+            },
+            {
+              "t": 2.2,
+              "q": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                [
+                  0.14785,
+                  -0.23042,
+                  0.18986,
+                  0.94287
+                ],
+                null,
+                null,
+                [
+                  -0.11568,
+                  0.4666,
+                  0.34207,
+                  0.8074
+                ],
+                [
+                  0.12462,
+                  -0.05499,
+                  0.01856,
+                  0.99051
+                ],
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ]
+            }
+          ]
+        }
+      }
     },
     "pythagoras-engine": {
       "kind": "figure",
-      "figure": "tn",
+      "figure": "clown-cow",
+      "hover": "play",
       "motion": "idle",
-      "interact": "pointer"
+      "speed": 1.1,
+      "keys": {
+        "figure": "clown-cow",
+        "bones": [
+          "icosahedron_00R",
+          "octahedron_13R",
+          "tetrahedron_14R",
+          "tetrahedron_15R",
+          "octahedron_17R",
+          "truncatedtetrahedron_22R",
+          "triangularcupola_24R",
+          "squareantiprism_25R",
+          "squareantiprism_26R",
+          "squareantiprism_27R",
+          "squareantiprism_28R",
+          "tetrahedron_29R",
+          "tetrahedron_30R",
+          "tetrahedron_31L",
+          "tetrahedron_32R",
+          "octahedron_33L",
+          "disphenocingulum_34L",
+          "squarepyramid_35L",
+          "icosahedron_00_xR"
+        ],
+        "clip": {
+          "d": 2,
+          "e": "ease",
+          "k": [
+            {
+              "t": 0,
+              "q": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                [
+                  -0.14479,
+                  -0.4628,
+                  0.25701,
+                  0.83594
+                ],
+                [
+                  0.02541,
+                  -0.08209,
+                  -0.06005,
+                  0.99449
+                ],
+                [
+                  -0.01252,
+                  -0.02933,
+                  -0.25053,
+                  0.96758
+                ],
+                [
+                  0.00709,
+                  -0.00027,
+                  0.00781,
+                  0.99994
+                ],
+                [
+                  -0.04365,
+                  0.06242,
+                  -0.03712,
+                  0.9964
+                ],
+                null,
+                null,
+                null,
+                null,
+                [
+                  0.0224,
+                  -0.03098,
+                  0.18076,
+                  0.98278
+                ],
+                [
+                  -0.00068,
+                  0.00013,
+                  -0.01858,
+                  0.99983
+                ],
+                null,
+                null
+              ]
+            },
+            {
+              "t": 0.91,
+              "q": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                [
+                  -0.14479,
+                  -0.4628,
+                  0.25701,
+                  0.83594
+                ],
+                [
+                  0.02541,
+                  -0.08209,
+                  -0.06005,
+                  0.99449
+                ],
+                [
+                  -0.01252,
+                  -0.02933,
+                  -0.25053,
+                  0.96758
+                ],
+                [
+                  0.00709,
+                  -0.00027,
+                  0.00781,
+                  0.99994
+                ],
+                [
+                  -0.04365,
+                  0.06242,
+                  -0.03712,
+                  0.9964
+                ],
+                null,
+                null,
+                null,
+                null,
+                [
+                  -0.03621,
+                  0.06007,
+                  -0.06433,
+                  0.99546
+                ],
+                [
+                  -0.00068,
+                  0.00013,
+                  -0.01858,
+                  0.99983
+                ],
+                null,
+                null
+              ]
+            },
+            {
+              "t": 1.973,
+              "q": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                [
+                  -0.14479,
+                  -0.4628,
+                  0.25701,
+                  0.83594
+                ],
+                [
+                  0.02541,
+                  -0.08209,
+                  -0.06005,
+                  0.99449
+                ],
+                [
+                  -0.01252,
+                  -0.02933,
+                  -0.25053,
+                  0.96758
+                ],
+                [
+                  0.00709,
+                  -0.00027,
+                  0.00781,
+                  0.99994
+                ],
+                [
+                  -0.04365,
+                  0.06242,
+                  -0.03712,
+                  0.9964
+                ],
+                null,
+                null,
+                null,
+                null,
+                [
+                  0.0224,
+                  -0.03098,
+                  0.18076,
+                  0.98278
+                ],
+                [
+                  -0.00068,
+                  0.00013,
+                  -0.01858,
+                  0.99983
+                ],
+                null,
+                null
+              ]
+            }
+          ]
+        }
+      },
+      "look": "tint",
+      "color": "#8e1490"
     },
     "mirbreak": {
       "kind": "figure",
       "figure": "the-young-goat",
-      "interact": "reader",
-      "motion": "idle"
+      "interact": "pointer",
+      "motion": "idle",
+      "speed": 1.1,
+      "look": "tint",
+      "color": "#092734",
+      "size": 2.2
     },
     "death-culture": {
-      "kind": "figure",
-      "figure": "clown-cow",
-      "motion": "wave"
+      "kind": "model",
+      "model": "pythagoras_m21.gltf",
+      "interact": "none",
+      "size": 1.45,
+      "view": "front"
     },
     "superadobe": {
       "kind": "model",
       "model": "pythagoras.obj"
+    }
+  },
+  "theme": {
+    "fonts": {
+      "body": "Space Mono"
     }
   }
 }
