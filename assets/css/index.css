@@ -1101,3 +1101,34 @@ body.day .hero.hero-centred > .hero-content{border-color:rgba(var(--accent-day-r
 .brand .brand-mark svg.brand-logo{width:38px;height:33px}
 .brand-type{font-size:13px}
 .brand-mark{gap:8px}
+/* Phone (2026-11-28): the description shortened and set at the right, under the
+   name, beside Meeuw2; the button stays below. */
+.hero-desc .desc-end{display:none}
+@media(max-width:980px){
+  .hero.hero-centred > .hero-content{position:static}
+  .hero.hero-centred .hero-desc{position:absolute;right:18px;top:clamp(112px,28vw,140px);width:44vw;max-width:210px;
+    margin:0;text-align:left;font-size:13px;line-height:1.6;z-index:2;text-shadow:0 0 10px var(--bg),0 0 4px var(--bg)}
+  .hero-desc .desc-more{display:none}
+}
+/* Phone: the button under Meeuw2, clear of its feet. */
+@media(max-width:980px){.hero.hero-centred > .hero-content{margin-top:28px}}
+/* Phone: the description behind Meeuw2, as the name is. */
+@media(max-width:980px){.hero.hero-centred .hero-desc{z-index:-1}}
+/* The words behind the model everywhere; the button stays in front of it. */
+.hero.hero-centred > .hero-content{z-index:auto}
+.hero.hero-centred .hero-desc{position:relative;z-index:-1}
+.hero.hero-centred .hero-actions{position:relative;z-index:2}
+@media(max-width:980px){.hero.hero-centred .hero-desc{position:absolute}}
+/* The two tools beside Works: logo-only square buttons, each in its project's colour. */
+.hero.hero-centred .hero-actions{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:stretch;gap:8px}
+.btn.icon{padding:0;width:44px;min-height:42px;justify-content:center;flex:none}
+.btn.icon svg{width:22px;height:20px;display:block}
+.btn.icon.pe{color:var(--mirror);border-color:rgba(207,214,220,.3)}
+.btn.icon.pe:hover{color:var(--mirror);border-color:var(--mirror);background:rgba(207,214,220,.09)}
+.btn.icon.sa{color:var(--earth);border-color:rgba(201,138,75,.34)}
+.btn.icon.sa:hover{color:var(--earth);border-color:var(--earth);background:rgba(201,138,75,.11)}
+@media(max-width:980px){.hero.hero-centred .hero-actions .btn.icon{width:44px}}
+body.day .btn.icon.pe{border-color:rgba(30,122,69,.4)}
+body.day .btn.icon.pe:hover{background:rgba(30,122,69,.08)}
+body.day .btn.icon.sa{border-color:rgba(138,90,34,.4)}
+body.day .btn.icon.sa:hover{background:rgba(138,90,34,.08)}

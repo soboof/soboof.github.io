@@ -347,6 +347,23 @@
   /* One thing at a time: a reaction (spin, grow, nod, hop, a clip once, its own
      motion once), or a look at an element, on the slot in view. */
   const react = { kind: null, t: 0, slot: null };
+  /* The pounce (desktop): a click anywhere in the hero sends its figure after the
+     spot, a leap in an arc with its jump, a beat there, then it turns and walks
+     back to where it stood. Offsets in the scene's units, from where it stands. */
+  const pounce = { t: -1, dx: 0, dy: 0, dir: 1 };   // (the pounce: no longer started)
+  const tailHit = { t: -1, x: 0, y: 0 };
+  document.addEventListener('click', e => {
+    if (still || document.documentElement.classList.contains('sbf-editing')) return;
+    const hero = document.querySelector('.hero');
+    if (!hero || !hero.contains(e.target) || e.target.closest('a,button,input,textarea,select')) return;
+    if (ALL[activeIndex()] && ALL[activeIndex()].id !== 'hero') return;
+    const w = toWorld(e.clientX, e.clientY);
+    let dx = w.x - cur.x, dy = w.y - cur.y;
+    const d = Math.hypot(dx, dy), max = 3.2;
+    if (d > max) { dx *= max / d; dy *= max / d; }
+    void dx; void dy;
+    tailHit.t = 0; tailHit.x = w.x; tailHit.y = w.y;
+  });
   const focus = { x: 0, y: 0, until: 0 };
   function trigger(slotId, does, rect) {
     const idx = activeIndex();
@@ -475,10 +492,22 @@
 
     /* Sized by the window's height, so a tall narrow window (a phone) would get a
        figure far wider than it is: there it is taken down with the width. */
-    const narrow = Math.min(1, 0.3 + cam.aspect * 0.8);
+    const narrow = Math.min(1, 0.42 + cam.aspect * 0.8);
     root.scale.setScalar(cur.scale * narrow * (rk === 'grow' ? 1 + 0.18 * bump : 1));
     root.position.x = cur.x;
     root.position.y = cur.y + (rk === 'hop' ? cur.scale * 0.6 * bump : 0);
+    let pYaw = 0; pounce.clip = null;
+    if (pounce.t >= 0) {
+      pounce.t += dt;
+      const T = pounce.t, OUT = 0.8, HOLD = 0.35, BACK = 1.2;
+      const ez = x => x * x * (3 - 2 * x);
+      let ox = 0, oy = 0;
+      if (T < OUT) { const p = ez(T / OUT); ox = pounce.dx * p; oy = pounce.dy * p + 0.55 * Math.sin(Math.PI * p); pYaw = pounce.dir * 1.1 * Math.min(1, T / 0.2); pounce.clip = 'jump'; }
+      else if (T < OUT + HOLD) { ox = pounce.dx; oy = pounce.dy; pYaw = pounce.dir * 1.1; }
+      else if (T < OUT + HOLD + BACK) { const q = ez((T - OUT - HOLD) / BACK); ox = pounce.dx * (1 - q); oy = pounce.dy * (1 - q); pYaw = -pounce.dir * 1.1 * Math.min(1, (T - OUT - HOLD) / 0.25, (OUT + HOLD + BACK - T) / 0.25); pounce.clip = 'walk'; }
+      else pounce.t = -1;
+      root.position.x += ox; root.position.y += oy;
+    }
 
     /* How it turns. Nothing turns by itself unless its slot says "Spins on its
        own" (interact 'none'): a slot with nothing set turns with the scroll, a
@@ -490,7 +519,10 @@
     const view = (s && s.view) || 'auto';
     const figure = shown.kind === 'figure';
     /* At rest a figure looks three quarters out of the page, towards its middle; a model faces it. */
-    const rest = figure ? (cur.x < 0 ? 0.45 : -0.45) : 0;
+    /* A slot can pin the turn it rests at (`yaw`, radians): a slot in the middle of
+       the screen sits on the line between the two three-quarter turns, and which one
+       it took flipped from one phone to another. */
+    const rest = figure ? (s && typeof s.yaw === 'number' ? s.yaw : (cur.x < 0 ? 0.45 : -0.45)) : 0;
     let yawT, pitchT, rate = 0.10;
     if (interact === 'scroll') {
       yawT = rest + scrollDrivenYaw();
@@ -510,6 +542,7 @@
     cur.pitch = lerp(cur.pitch, pitchT, rate);
     root.rotation.y = cur.yaw + (rk === 'spin' ? Math.PI * 2 * (rt * rt * (3 - 2 * rt)) : 0);
     root.rotation.x = cur.pitch + (rk === 'nod' ? 0.35 * Math.sin(Math.PI * 2 * rt) * (1 - rt) : 0);
+    root.rotation.y += pYaw;
 
     /* Its look. */
     const clipOn = !!(s && s.clip) && setClipPlanes(sections[idx].railEl);
@@ -606,7 +639,7 @@
       const posing = pose.thing === t && pose.q;
       const speed = s && s.speed != null ? s.speed : 1;
       if (!posing) {
-        const want = (rk && t.actions[rk]) ? rk : ((s && s.motion && s.motion !== 'auto' && t.actions[s.motion]) ? s.motion : ((t.info && t.info.play) || 'idle'));
+        const want = (pounce.clip && t.actions[pounce.clip]) ? pounce.clip : (rk && t.actions[rk]) ? rk : ((s && s.motion && s.motion !== 'auto' && t.actions[s.motion]) ? s.motion : ((t.info && t.info.play) || 'idle'));
         for (const [name, a] of Object.entries(t.actions)) {
           const on = name === want;
           if (on && !a.__on) { if (!a.isRunning()) a.reset(); a.fadeIn(0.3).play(); a.__on = true; }
@@ -672,6 +705,54 @@
           b.quaternion.copy(pw.invert().multiply(part.multiply(bw)));
           b.updateMatrixWorld(true);
         });
+      }
+    }
+
+    /* The tail strike (a click or a tap in the hero): the figure stays put and swings
+       its tail at the spot: drawn back, whipped at it, held, let go. The tail is
+       the cast entry's `tail` (base first); each bone takes a share of the turn
+       that points the tail from its base at the spot, the tip a little more. */
+    if (tailHit.t >= 0 && figure && shown.ready && shown.info && Array.isArray(shown.info.tail)) {
+      const t = shown;
+      tailHit.t += dt;
+      const T = tailHit.t, ez = x => x * x * (3 - 2 * x);
+      // Each bone's own envelope, a beat behind the one before it: the base leads, the tip follows and snaps.
+      const env = u => u < 0 ? 0 : u < 0.22 ? -0.35 * ez(u / 0.22) : u < 0.42 ? -0.35 + 1.35 * ez((u - 0.22) / 0.2) : u < 0.75 ? 1 : u < 1.35 ? 1 - ez((u - 0.75) / 0.6) : 0;
+      if (!t.tailBones) { const by = n => t.bones.find(b => b.name === THREE.PropertyBinding.sanitizeNodeName(n)); t.tailBones = t.info.tail.map(by).filter(Boolean); }
+      const tb = t.tailBones, n = tb.length, LAG = 0.045;
+      if (T >= 1.35 + LAG * n) tailHit.t = -1;
+      if (n > 1) {
+        const aimAt = new THREE.Vector3(tailHit.x, tailHit.y, 0);
+        const MAX = 75 * Math.PI / 180;
+        const turn = (b, q) => {
+          b.parent.updateMatrixWorld(true);
+          const pw = b.parent.getWorldQuaternion(new THREE.Quaternion());
+          const bw = pw.clone().multiply(b.quaternion);
+          b.quaternion.copy(pw.invert().multiply(q.multiply(bw)));
+          b.updateMatrixWorld(true);
+        };
+        t.group.updateMatrixWorld(true);
+        let last = null;
+        for (let i = 0; i < n; i++) {
+          const e = env(T - i * LAG);
+          if (e === 0) continue;
+          // How hard this bone turns: a little at the base, most towards the tip.
+          const w = Math.abs(e) * (0.12 + 0.5 * i / (n - 1));
+          let d;
+          if (i < n - 1) {
+            // Point the rest of the tail (this bone to the tip) at the spot, as far as this bone's share goes.
+            const p = tb[i].getWorldPosition(new THREE.Vector3()), tip = tb[n - 1].getWorldPosition(new THREE.Vector3());
+            const now = tip.sub(p), aim = aimAt.clone().sub(p);
+            if (now.lengthSq() < 1e-9 || aim.lengthSq() < 1e-9) continue;
+            d = new THREE.Quaternion().setFromUnitVectors(now.normalize(), aim.normalize());
+            const ang = 2 * Math.acos(Math.min(1, Math.abs(d.w)));
+            if (ang > MAX) d = new THREE.Quaternion().slerp(d, MAX / ang);
+            last = d.clone();
+          } else if (last) d = last.clone();
+          else continue;
+          if (e < 0) d.invert();
+          turn(tb[i], new THREE.Quaternion().slerp(d, Math.min(1, w)));
+        }
       }
     }
 

@@ -46,13 +46,14 @@
       "view": "angle",
       "hover": "none",
       "color": "#6a0c8d",
-      "look": "tint"
+      "look": "tint",
+      "yaw": 0.45
     },
     "mirbreak": {
       "kind": "figure",
       "figure": "tn",
       "interact": "pointer",
-      "size": 0.7,
+      "size": 1.35,
       "view": "angle",
       "hover": "nod",
       "keys": {

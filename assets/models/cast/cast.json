@@ -179,6 +179,18 @@
     "description": "A cat of polyhedra, rigged in Pythagoras Engine's Theater.",
     "link": "https://pythagorasengine.com/gallery/meeuw2-reml",
     "from": "pythagorasengine.com",
-    "at": "2026-11-28T11:09:04.146Z"
+    "at": "2026-11-28T11:09:04.146Z",
+    "tail": [
+      "bilunabirotunda_35.R",
+      "pentagonalpyramid_36.R",
+      "sphenocorona_37.R",
+      "sphenocorona_38.R",
+      "sphenocorona_39.R",
+      "sphenocorona_40.R",
+      "sphenocorona_41.R",
+      "sphenocorona_42.R",
+      "sphenocorona_43.R",
+      "squarepyramid_44.R"
+    ]
   }
 ]
