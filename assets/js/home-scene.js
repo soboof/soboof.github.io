@@ -74,6 +74,10 @@
   const fill = new THREE.DirectionalLight(0x6688aa, 0.45); fill.position.set(-6, -2, 4); scene.add(fill);
   const rim  = new THREE.DirectionalLight(0xe8c547, 0.55); rim.position.set(0, 4, -8);   scene.add(rim);
 
+  /* The Pop look's colours: violet first and most, with as much pink (hot,
+     light and deep), then indigo, lavender and a little gold, so a figure reads as purple with pops of colour. */
+  const POP_PALETTE = ['#7c3aed', '#ec4899', '#4c1d95', '#f472b6', '#a78bfa', '#db2777', '#7c3aed', '#f5c542', '#ec4899', '#5b21b6'].map(h => new THREE.Color(h));
+
   const root = new THREE.Group();
   scene.add(root);
 
@@ -469,7 +473,10 @@
     if (react.kind) { react.t += dt / 1.1; if (react.t >= 1) react.kind = null; }
     const rk = react.kind, rt = react.t, bump = Math.sin(Math.PI * rt);
 
-    root.scale.setScalar(cur.scale * (rk === 'grow' ? 1 + 0.18 * bump : 1));
+    /* Sized by the window's height, so a tall narrow window (a phone) would get a
+       figure far wider than it is: there it is taken down with the width. */
+    const narrow = Math.min(1, 0.3 + cam.aspect * 0.8);
+    root.scale.setScalar(cur.scale * narrow * (rk === 'grow' ? 1 + 0.18 * bump : 1));
     root.position.x = cur.x;
     root.position.y = cur.y + (rk === 'hop' ? cur.scale * 0.6 * bump : 0);
 
@@ -493,6 +500,7 @@
       yawT = interact === 'none' ? autoYaw : rest;
       pitchT = view === 'auto' ? (figure ? 0.12 : 0.3) : VIEW_PITCH[view];
       const toward = focus.until > performance.now() ? { x: focus.x, y: focus.y } : (interact === 'pointer' && pointer ? toWorld(pointer.x, pointer.y) : null);
+      /* "Head follows": the body keeps its turn, only the head looks (below). */
       if (toward) { yawT += Math.max(-0.7, Math.min(0.7, (toward.x - cur.x) * 0.12)); pitchT += Math.max(-0.6, Math.min(0.6, -(toward.y - cur.y) * 0.12)); }
     }
     if (view === 'side') yawT += Math.PI / 2;
@@ -517,8 +525,74 @@
         t.wireMat.opacity = cur.wire * 0.85 + 0.06;
       } else {
         const look = (s && t === shown && s.look) || 'own';
+        /* "Shade": every face keeps how light or dark its own colour is, laid on
+           a range of one colour (the slot's), from deep to pale. Worked out once
+           per colour, the figure's own colours kept to go back to. */
+        const shadeKey = look === 'shade' ? (s.color || '#6b4ea3') : look === 'pop' ? 'pop' : 'own';
+        if (t.shadeKey !== shadeKey) {
+          t.shadeKey = shadeKey;
+          const base = new THREE.Color(shadeKey === 'own' ? '#ffffff' : shadeKey);
+          const deep = base.clone().multiplyScalar(0.28), pale = base.clone().lerp(new THREE.Color('#ffffff'), 0.3);
+          t.group.traverse(o => {
+            const g = o.geometry, c = g && g.getAttribute && g.getAttribute('color');
+            if (!c) return;
+            if (!g.userData.ownColor) g.userData.ownColor = Float32Array.from(c.array);
+            const own = g.userData.ownColor;
+            for (let i = 0; i < c.count; i++) {
+              if (shadeKey === 'own') { c.setXYZ(i, own[i * 3], own[i * 3 + 1], own[i * 3 + 2]); continue; }
+              if (shadeKey === 'pop') {
+                // Pop: each module's own hue picks a colour of a violet-led palette (a module keeps one colour).
+                const hsl = {}; new THREE.Color(own[i * 3], own[i * 3 + 1], own[i * 3 + 2]).getHSL(hsl);
+                const P = POP_PALETTE, q = P[Math.floor(hsl.h * P.length) % P.length];
+                c.setXYZ(i, q.r, q.g, q.b); continue;
+              }
+              const l = Math.min(1, 0.2126 * own[i * 3] + 0.7152 * own[i * 3 + 1] + 0.0722 * own[i * 3 + 2]);
+              const k = 0.15 + 0.85 * l;
+              c.setXYZ(i, deep.r + (pale.r - deep.r) * k, deep.g + (pale.g - deep.g) * k, deep.b + (pale.b - deep.b) * k);
+            }
+            c.needsUpdate = true;
+          });
+        }
+        /* "Pop": comic, flat cel shading. Each face takes one of three flat tones
+           of the slot's colour (shadow, mid, light) by which way it faces the
+           light, and an ink outline runs round the figure (a dark hull, pushed out
+           along smoothed normals and drawn from behind). Made once per figure; the
+           figure's own materials are swapped back for any other look. */
+        const pop = look === 'pop';
+        if (pop && !t.popReady) {
+          t.popReady = true; t.popPairs = [];
+          const grad = new THREE.DataTexture(new Uint8Array([22, 22, 22, 255, 72, 72, 72, 255, 165, 165, 165, 255]), 3, 1, THREE.RGBAFormat);
+          grad.minFilter = grad.magFilter = THREE.NearestFilter; grad.generateMipmaps = false; grad.needsUpdate = true;
+          t.popMat = new THREE.MeshToonMaterial({ color: 0xffffff, vertexColors: true, gradientMap: grad, side: THREE.DoubleSide, skinning: true });
+          t.inkMat = new THREE.MeshLambertMaterial({ color: 0x120a1f, emissive: 0x120a1f, side: THREE.BackSide, skinning: true });
+          t.inkMat.onBeforeCompile = sh => {
+            sh.uniforms.ink = { value: 0.55 };
+            sh.vertexShader = 'uniform float ink;\n' + sh.vertexShader.replace('#include <skinning_vertex>', '#include <skinning_vertex>\n transformed += normalize( objectNormal ) * ink;');
+          };
+          const meshes = [];
+          t.group.traverse(o => { if (o.isSkinnedMesh) meshes.push(o); });
+          for (const o of meshes) {
+            // The outline's normals smoothed over each corner, so the pushed-out hull stays closed.
+            const g = o.geometry.clone(), p = g.getAttribute('position'), sum = new Map(), key = i => p.getX(i).toFixed(3) + ',' + p.getY(i).toFixed(3) + ',' + p.getZ(i).toFixed(3);
+            g.computeVertexNormals();
+            const nr = g.getAttribute('normal');
+            for (let i = 0; i < p.count; i++) { const k = key(i), v = sum.get(k) || [0, 0, 0]; v[0] += nr.getX(i); v[1] += nr.getY(i); v[2] += nr.getZ(i); sum.set(k, v); }
+            for (let i = 0; i < p.count; i++) { const v = sum.get(key(i)), l = Math.hypot(v[0], v[1], v[2]) || 1; nr.setXYZ(i, v[0] / l, v[1] / l, v[2] / l); }
+            const ink = new THREE.SkinnedMesh(g, t.inkMat);
+            ink.frustumCulled = false; ink.visible = false;
+            o.parent.add(ink);
+            ink.bind(o.skeleton, o.bindMatrix);
+            t.popPairs.push({ mesh: o, own: o.material, ink });
+          }
+        }
+        if (t.popPairs) for (const pp of t.popPairs) {
+          const want = pop ? t.popMat : pp.own;
+          if (pp.mesh.material !== want) pp.mesh.material = want;
+          pp.ink.visible = pop;
+        }
+
         for (const m of t.mats) {
-          const vc = look === 'own' || look === 'auto';
+          const vc = look === 'own' || look === 'auto' || look === 'shade';
           if (m.vertexColors !== vc) { m.vertexColors = vc; m.needsUpdate = true; }
           m.color.setRGB(vc ? 1 : cur.r, vc ? 1 : cur.g, vc ? 1 : cur.b);
           m.wireframe = look === 'wire';
@@ -561,6 +635,43 @@
           /* A bone no key turns keeps its Theater motion: the keys are laid over the clip. */
           for (let i = 0; i < t.bones.length; i++) if (clip.k.some(kk => kk.q[i])) t.bones[i].quaternion.slerp(keyedQ[i], w);
         }
+      }
+    }
+
+    /* "Head follows" (interact 'look'): the figure keeps its place and turn, and
+       its head (and neck, a share each, top first in the cast's look rig) turns
+       towards the pointer, at most 60 degrees in all, eased. Laid over whatever
+       pose the clip and the keys gave this frame, so it never piles up. */
+    if (figure && shown.ready && interact === 'look' && shown.info && shown.info.look) {
+      const t = shown;
+      if (!t.lookBones) {
+        const by = n => t.bones.find(b => b.name === THREE.PropertyBinding.sanitizeNodeName(n));
+        const lk = t.info.look;
+        t.lookBones = [...(lk.neck || []).slice().reverse().map(by), by(lk.head)].filter(Boolean);
+        t.lookDir = null;
+      }
+      const head = t.lookBones[t.lookBones.length - 1];
+      if (head) {
+        t.group.updateMatrixWorld(true);
+        const hp = head.getWorldPosition(new THREE.Vector3());
+        // Out of the page towards the reader, unless the pointer is on the page.
+        const fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(root.quaternion).setY(0).normalize();
+        const aim = pointer ? (() => { const w = toWorld(pointer.x, pointer.y); return new THREE.Vector3(w.x, w.y, 3.5); })() : hp.clone().addScaledVector(new THREE.Vector3(0, 0, 1), 4);
+        const want = aim.sub(hp).normalize();
+        t.lookDir = t.lookDir ? t.lookDir.lerp(want, still ? 1 : Math.min(1, dt * 5)).normalize() : want.clone();
+        let d = new THREE.Quaternion().setFromUnitVectors(fwd, t.lookDir);
+        const ang = 2 * Math.acos(Math.min(1, Math.abs(d.w))), MAX = 60 * Math.PI / 180;
+        if (ang > MAX) d = new THREE.Quaternion().slerp(d, MAX / ang);
+        const n = t.lookBones.length;
+        t.lookBones.forEach((b, i) => {
+          const share = n === 1 ? 1 : (i === n - 1 ? 0.5 : 0.5 / (n - 1));
+          const part = new THREE.Quaternion().slerp(d, share);
+          b.parent.updateMatrixWorld(true);
+          const pw = b.parent.getWorldQuaternion(new THREE.Quaternion());
+          const bw = pw.clone().multiply(b.quaternion);
+          b.quaternion.copy(pw.invert().multiply(part.multiply(bw)));
+          b.updateMatrixWorld(true);
+        });
       }
     }
 

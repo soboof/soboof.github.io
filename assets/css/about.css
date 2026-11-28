@@ -588,3 +588,28 @@ body.day .channel:hover{border-color:rgba(var(--accent-day-rgb),.55) !important}
 body.day .channel-key{color:rgba(var(--accent-day-rgb),.5) !important}
 body.day .foot-build{color:rgba(var(--accent-day-rgb),.3) !important}
 body.day .nav-status{color:rgba(var(--accent-day-rgb),.35) !important}
+
+/* The bar's name, handwritten (2026-11-28): yellow, as in the hero. */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.brand-name.brand-hand{display:block;line-height:0;letter-spacing:0;color:rgb(232,197,71)}
+.brand-hand-svg{display:block;height:30px;width:auto;overflow:visible}
+.brand svg.brand-hand-svg{height:30px;width:61px;filter:none;color:inherit}
+
+/* The bar (2026-11-28): no handwriting; the owl larger, and SOBOOF typed onto it,
+   letter by letter, each time the bar comes in (assets/js/nav.js). */
+.brand-mark{position:relative;display:inline-grid;place-items:center}
+.brand .brand-mark svg.brand-logo{width:46px;height:40px}
+.brand-type{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);white-space:nowrap;
+  font-family:var(--ff-h);font-weight:800;font-size:11px;letter-spacing:.18em;color:var(--text);
+  text-shadow:0 0 6px var(--bg),0 0 2px var(--bg);pointer-events:none}
+.brand-type.typing::after{content:'';display:inline-block;width:1px;height:.95em;margin-left:2px;vertical-align:-.1em;background:currentColor;animation:brand-caret .7s steps(1) infinite}
+@keyframes brand-caret{50%{opacity:0}}
+.brand .brand-mark svg.brand-logo{width:62px;height:54px}
+.brand-type{font-size:10px;letter-spacing:.12em}
+/* The typed name beside the owl, not on it. */
+.brand-mark{display:inline-flex;align-items:center;gap:10px}
+.brand-type{position:static;transform:none;font-size:15px;letter-spacing:.22em;color:var(--accent);text-shadow:none;min-width:7.6em}
+/* A slimmer bar. */
+.brand .brand-mark svg.brand-logo{width:38px;height:33px}
+.brand-type{font-size:13px}
+.brand-mark{gap:8px}

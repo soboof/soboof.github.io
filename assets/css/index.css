@@ -804,3 +804,300 @@ body.day .model-rail .rail-tick{color:rgba(var(--accent-day-rgb),.4) !important}
 }
 body.day .brand svg{filter:drop-shadow(0 1px 6px rgba(var(--accent-day-rgb),.4))}
 body.day .brand-sub{color:rgba(var(--accent-day-rgb),.4)}
+
+/* ══════════════════════════════════════════════════════ */
+/* ── HERO: the big mark, the scene in the middle ── */
+/* ══════════════════════════════════════════════════════ */
+/* No bar at first. The mark (the owl and the studio's name) stands at the top,
+   the hero scene's slot fills the middle, the words sit under it. Scrolling
+   carries the mark up into the bar's brand (assets/js/hero-intro.js), and the
+   bar comes in as it lands. html.intro-top is set by that script while the
+   mark is still on its way, so a page without it keeps its bar. */
+.hero.hero-centred{
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  grid-template-columns:none;gap:18px;text-align:center;
+  min-height:100vh;padding:36px 28px 44px;
+}
+.hero-mark{
+  display:flex;flex-direction:column;align-items:center;gap:14px;
+  position:relative;z-index:60;transform-origin:0 0;will-change:transform,opacity;
+}
+.hero-mark-logo{
+  width:clamp(96px,11vw,156px);height:auto;color:var(--accent);
+  filter:drop-shadow(0 4px 28px rgba(var(--accent-night-rgb),.34));
+}
+.hero-mark-logo path,.hero-mark-logo circle{fill:var(--accent);stroke:var(--accent)}
+.hero-mark-name{margin:0;line-height:1;display:flex;flex-direction:column;align-items:center}
+.hero-mark-name .hm-name{
+  font-family:var(--ff-h);font-weight:800;font-size:clamp(38px,5.6vw,76px);
+  letter-spacing:.22em;margin-right:-.22em;color:var(--accent);
+  text-shadow:0 0 50px rgba(var(--accent-night-rgb),.18);
+}
+.hero-mark-name .hm-sub{
+  font-family:var(--ff-m);font-weight:400;font-size:clamp(10px,1.05vw,14px);
+  letter-spacing:.38em;margin-right:-.38em;margin-top:12px;
+  color:rgba(var(--accent-night-rgb),.55);text-transform:uppercase;
+}
+.hero.hero-centred .model-rail{
+  position:relative;inset:auto;flex:1 1 auto;width:min(820px,100%);
+  min-height:44vh;height:auto;
+}
+.hero.hero-centred .hero-content{max-width:660px;display:flex;flex-direction:column;align-items:center}
+.hero.hero-centred .hero-tag{justify-content:center;margin-bottom:14px}
+.hero.hero-centred .hero-tag::after{content:'';width:24px;height:1px;background:rgba(var(--accent-night-rgb),.5)}
+.hero.hero-centred .hero-desc{margin:0 auto}
+.hero.hero-centred .hero-actions{justify-content:center}
+.hero.hero-centred .hero-tools{justify-content:center}
+
+/* The bar while the mark has not reached it: nothing of it shows. */
+header{transition:background-color .35s,border-color .35s,backdrop-filter .35s}
+header .brand,header .nav-links,header .nav-toggle{transition:opacity .35s}
+html.intro-top header{background:transparent;border-bottom-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+html.intro-top header .brand,html.intro-top header .nav-links,html.intro-top header .nav-toggle{opacity:0;pointer-events:none}
+
+@media(max-width:980px){
+  .hero.hero-centred{padding:28px 22px 36px;min-height:100vh}
+  .hero.hero-centred .model-rail{min-height:40vh}
+}
+
+/* The mark, the title and the scene in layers (asked for 2026-11-28): the owl
+   large in the background, the studio's name over it, and the 3D model over
+   both. The mark and the scene's slot share one grid cell; the mark sits under
+   the scene's canvas (z-index 1) and the words of the hero over it. */
+.hero.hero-centred{
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
+  justify-items:center;align-items:center;z-index:auto;
+}
+.hero.hero-centred > .hero-mark,.hero.hero-centred > .model-rail{grid-area:1/1}
+.hero.hero-centred > .hero-content{grid-row:2;position:relative;z-index:2}
+.hero.hero-centred > .model-rail{align-self:stretch;width:min(900px,100%);min-height:62vh}
+.hero-mark{display:grid;place-items:center;z-index:0;gap:0}
+.hero-mark > *{grid-area:1/1}
+.hero-mark-logo{width:clamp(280px,42vw,620px);opacity:.9}
+.hero-mark-name{position:relative}
+.hero-mark-name .hm-name,.hero-mark-name .hm-sub{
+  text-shadow:0 2px 18px var(--bg),0 0 40px var(--bg);
+}
+.hero-mark-name .hm-name{color:var(--text)}
+@media(max-width:980px){
+  .hero-mark-logo{width:clamp(220px,70vw,420px)}
+  .hero.hero-centred > .model-rail{min-height:54vh}
+}
+/* Under the scene's canvas whether Studio's layer edits put the canvas at 0 or 1. */
+body{isolation:isolate}
+.hero.hero-centred > .hero-mark{z-index:-1}
+/* As in the screenshot liked on 2026-11-28: the title high in the stage, the
+   model under it overlapping only its foot; the owl large behind the title. */
+.hero.hero-centred > .hero-mark{align-self:start;margin-top:8px}
+.hero-mark-name{align-self:end;margin-bottom:6%}
+.hero.hero-centred > .model-rail{margin-top:clamp(150px,26vh,280px)}
+/* The title across the top of the owl, at its wing tips (marked 2026-11-28). */
+.hero-mark{--owl:clamp(280px,42vw,620px)}
+.hero-mark-logo{width:var(--owl)}
+.hero-mark-name{align-self:start;margin:calc(var(--owl) * .12) 0 0}
+@media(max-width:980px){.hero-mark{--owl:clamp(220px,70vw,420px)}}
+/* The handwritten name in place of the set title (2026-11-28). */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.hero-mark-name .hm-hand{letter-spacing:0;margin-right:0;line-height:0;color:var(--text);text-shadow:none;
+  filter:drop-shadow(0 2px 14px var(--bg)) drop-shadow(0 0 24px var(--bg))}
+.hm-hand-svg{display:block;width:calc(var(--owl) * 1.05);height:auto;overflow:visible}
+/* The owl textured (its colour still the accent: gold by night, purple by day),
+   the handwriting yellow in both. 2026-11-28. */
+.hero-mark-logo{filter:url(#owl-texture) drop-shadow(0 4px 28px rgba(var(--accent-night-rgb),.34))}
+body.day .hero-mark-logo{filter:url(#owl-texture) drop-shadow(0 4px 28px rgba(var(--accent-day-rgb),.3))}
+.hero-mark-name .hm-hand{color:rgb(var(--accent-night-rgb))}
+
+/* The bar's name, handwritten (2026-11-28): yellow, as in the hero. */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.brand-name.brand-hand{display:block;line-height:0;letter-spacing:0;color:rgb(232,197,71)}
+.brand-hand-svg{display:block;height:30px;width:auto;overflow:visible}
+.brand svg.brand-hand-svg{height:30px;width:61px;filter:none;color:inherit}
+
+/* The owl purple in both modes (2026-11-28). */
+.hero-mark-logo{color:#6b4ea3;filter:url(#owl-texture) drop-shadow(0 4px 28px rgba(107,78,163,.35))}
+body.day .hero-mark-logo{filter:url(#owl-texture) drop-shadow(0 4px 28px rgba(107,78,163,.3))}
+.hero-mark-logo path,.hero-mark-logo circle{fill:#6b4ea3;stroke:#6b4ea3}
+
+/* ══════════════════════════════════════════════════════ */
+/* ── HERO, recomposed (2026-11-28) ── */
+/* ══════════════════════════════════════════════════════ */
+/* No pills on the homepage: the studio's status line and the scene's label. */
+#sys-state,#scene-state-hud{display:none!important}
+
+/* The stage: the owl and the handwritten name as the backdrop, Meeuw2 in
+   front, standing on the stage's floor; the words and the way in below it as
+   one band, set off by a hairline. */
+.hero.hero-centred{grid-template-rows:minmax(0,1fr) auto;padding:24px 28px 32px;row-gap:22px}
+.hero.hero-centred > .hero-mark{align-self:start;margin-top:4px}
+.hero.hero-centred > .model-rail{margin-top:clamp(120px,22vh,240px);min-height:58vh}
+.hero.hero-centred > .model-rail::before,.hero.hero-centred > .model-rail::after,
+.hero.hero-centred > .model-rail .rail-tick{display:none}
+.hero.hero-centred > .hero-content{
+  width:min(1100px,100%);max-width:none;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:14px 40px;
+  text-align:left;padding-top:20px;
+  border-top:1px solid rgba(var(--accent-night-rgb),.22);
+}
+body.day .hero.hero-centred > .hero-content{border-top-color:rgba(var(--accent-day-rgb),.25)}
+.hero.hero-centred .hero-tag{grid-column:1;justify-content:flex-start;margin:0}
+.hero.hero-centred .hero-tag::after{display:none}
+.hero.hero-centred .hero-desc{grid-column:1;margin:0;max-width:520px}
+.hero.hero-centred .hero-actions{grid-column:2;grid-row:1 / span 2;align-self:end;justify-content:flex-end;margin:0}
+.hero.hero-centred .hero-tools{grid-column:1 / -1;justify-content:flex-start;margin-top:4px}
+@media(max-width:980px){
+  .hero.hero-centred{padding:18px 18px 28px}
+  .hero.hero-centred > .model-rail{min-height:50vh;margin-top:clamp(110px,20vh,200px)}
+  .hero.hero-centred > .hero-content{grid-template-columns:1fr;text-align:center;justify-items:center}
+  .hero.hero-centred .hero-tag{justify-content:center}
+  .hero.hero-centred .hero-desc{margin:0 auto}
+  .hero.hero-centred .hero-actions{grid-column:1;grid-row:auto;justify-content:center}
+  .hero.hero-centred .hero-tools{justify-content:center}
+}
+/* Owl, statue and the band in the first screen. */
+.hero.hero-centred{min-height:100vh;box-sizing:border-box}
+.hero.hero-centred > .model-rail{min-height:calc(100vh - clamp(120px,22vh,240px) - 230px)}
+
+/* ── HERO, refined (2026-11-28) ──
+   The handwritten name leads: wider than the owl and laid across it; the owl a
+   flat purple emblem behind it, smaller; the statue below; the band as before. */
+.hero-mark{--owl:clamp(170px,22vw,330px)}
+.hero-mark-logo{width:var(--owl);opacity:.92;filter:drop-shadow(0 6px 30px rgba(107,78,163,.28))}
+body.day .hero-mark-logo{filter:drop-shadow(0 6px 30px rgba(107,78,163,.2))}
+.hero-mark-name{align-self:center;margin:0}
+.hm-hand-svg{width:calc(var(--owl) * 1.75)}
+.hero.hero-centred > .model-rail{margin-top:calc(clamp(170px,22vw,330px) * .62)}
+@media(max-width:980px){
+  .hero-mark{--owl:clamp(150px,44vw,260px)}
+  .hm-hand-svg{width:min(calc(var(--owl) * 1.75),92vw)}
+  .hero.hero-centred > .model-rail{margin-top:calc(clamp(150px,44vw,260px) * .62)}
+}
+.hero.hero-centred > .model-rail{min-height:calc(100vh - clamp(170px,22vw,330px) * .62 - 230px)}
+@media(max-width:980px){.hero.hero-centred > .model-rail{min-height:calc(100vh - clamp(150px,44vw,260px) * .62 - 300px)}}
+.hero.hero-centred > .model-rail{margin-top:calc(clamp(170px,22vw,330px) * .9);min-height:calc(100vh - clamp(170px,22vw,330px) * .9 - 230px)}
+@media(max-width:980px){.hero.hero-centred > .model-rail{margin-top:calc(clamp(150px,44vw,260px) * .9);min-height:calc(100vh - clamp(150px,44vw,260px) * .9 - 300px)}}
+
+/* The owl at the middle of the left side, yellow (2026-11-28). */
+.hero-owl{position:absolute;left:clamp(16px,4vw,64px);top:50%;transform:translateY(-50%);z-index:-1;pointer-events:none}
+.hero-owl-logo{display:block;width:clamp(140px,20vw,300px);height:auto;color:rgb(var(--accent-night-rgb));
+  filter:drop-shadow(0 6px 30px rgba(var(--accent-night-rgb),.3))}
+.hero-owl-logo path,.hero-owl-logo circle{fill:rgb(var(--accent-night-rgb));stroke:rgb(var(--accent-night-rgb))}
+.hero.hero-centred{position:relative}
+@media(max-width:980px){.hero-owl{left:10px}.hero-owl-logo{width:clamp(90px,28vw,180px)}}
+
+/* ── HERO, final arrangement (2026-11-28) ──
+   Top: the owl and the handwritten name side by side. Middle: Meeuw2.
+   Left: one square with the words and one button. Nothing else. */
+.hero-owl{display:none}
+.hero.hero-centred{grid-template-rows:minmax(0,1fr)}
+.hero.hero-centred .hero-tools{display:none}
+.hero-mark{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:clamp(10px,1.6vw,22px)}
+.hero-mark > *{grid-area:auto}
+.hero-mark-owl{width:clamp(78px,8.5vw,128px);height:auto;flex:none;
+  color:rgb(var(--accent-night-rgb));filter:url(#owl-ink)}
+.hero-mark-owl path,.hero-mark-owl circle{fill:rgb(var(--accent-night-rgb));stroke:rgb(var(--accent-night-rgb))}
+.hero-mark-name{align-self:center;margin:0}
+.hm-hand-svg{width:clamp(200px,24vw,360px)}
+.hero.hero-centred > .model-rail{margin-top:clamp(110px,15vw,190px);min-height:calc(100vh - clamp(110px,15vw,190px) - 70px)}
+/* The square. */
+.hero.hero-centred > .hero-content{
+  position:absolute;left:clamp(18px,4vw,64px);top:50%;transform:translateY(-50%);
+  width:clamp(220px,21vw,300px);aspect-ratio:1/1;box-sizing:border-box;
+  display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;
+  padding:clamp(18px,2vw,28px);text-align:left;gap:16px;
+  border:1px solid rgba(var(--accent-night-rgb),.35);border-top-width:1px;
+  background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+body.day .hero.hero-centred > .hero-content{border-color:rgba(var(--accent-day-rgb),.35)}
+.hero.hero-centred .hero-desc{margin:0;max-width:none;font-size:clamp(13px,1.05vw,15px);line-height:1.7}
+.hero.hero-centred .hero-actions{margin:0;justify-content:flex-start;grid-row:auto;grid-column:auto}
+@media(max-width:980px){
+  .hero.hero-centred{grid-template-rows:minmax(0,1fr) auto}
+  .hero.hero-centred > .model-rail{margin-top:clamp(90px,24vw,150px);min-height:52vh}
+  .hero.hero-centred > .hero-content{position:relative;left:auto;top:auto;transform:none;grid-row:2;
+    width:min(300px,82vw);margin:0 auto;align-items:center;text-align:center}
+  .hero.hero-centred .hero-actions{justify-content:center}
+  .hm-hand-svg{width:min(62vw,300px)}
+}
+/* Placed against the hero itself, not a grid row. */
+.hero.hero-centred > .hero-content{grid-area:auto}
+@media(max-width:980px){.hero.hero-centred > .hero-content{grid-row:2;grid-column:1}}
+.hero.hero-centred .hero-actions .btn{white-space:nowrap}
+
+/* ── HERO (2026-11-28, later) ──
+   Desktop: the words at the middle of the left, no frame and no backing; the
+   owl and the handwritten name, one height, at the middle of the right; Meeuw2
+   large in the middle. Phone: the name on top, Meeuw2, then the words. */
+.hero.hero-centred > .hero-content{border:none;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;aspect-ratio:auto;padding:0}
+.hero-mark{--mh:clamp(84px,8vw,130px)}
+.hero-mark-owl{height:var(--mh);width:auto}
+.hm-hand-svg{height:var(--mh);width:auto}
+.hero.hero-centred > .hero-mark{position:absolute;right:clamp(18px,4vw,64px);top:calc(50% - var(--mh) / 2);margin:0;grid-area:auto;z-index:1}
+.hero.hero-centred > .model-rail{margin-top:24px;min-height:calc(100vh - 80px)}
+@media(max-width:980px){
+  .hero-mark{--mh:clamp(64px,17vw,100px)}
+  .hero.hero-centred > .hero-mark{position:relative;right:auto;top:auto;grid-row:1;grid-column:1;align-self:start;margin-top:8px}
+  .hero.hero-centred{grid-template-rows:auto minmax(0,1fr) auto}
+  .hero.hero-centred > .model-rail{grid-row:2;grid-column:1;margin-top:0;min-height:56vh}
+  .hero.hero-centred > .hero-content{grid-row:3}
+}
+/* Desktop: the name on the left, the words on the right (swapped 2026-11-28). */
+@media(min-width:981px){
+  .hero.hero-centred > .hero-mark{right:auto;left:clamp(18px,4vw,64px)}
+  .hero.hero-centred > .hero-content{left:auto;right:clamp(18px,4vw,64px)}
+}
+/* Phone (2026-11-28): the tail a little over the name, the words starting on
+   Meeuw2's legs, the words block set left in a centred column. */
+@media(max-width:980px){
+  .hero.hero-centred > .model-rail{margin-top:-34px;min-height:40vh}
+  .hero.hero-centred > .hero-content{margin-top:-48px;width:min(320px,84vw);align-items:flex-start;text-align:left;position:relative;z-index:2}
+  .hero.hero-centred .hero-desc{margin:0;text-align:left}
+  .hero.hero-centred .hero-actions{justify-content:flex-start}
+}
+@media(max-width:980px){
+  .hero.hero-centred{min-height:0;grid-template-rows:auto auto auto}
+  .hero.hero-centred > .model-rail{height:50vh;min-height:0;align-self:start}
+}
+@media(max-width:980px){
+  .hero.hero-centred > .model-rail{margin-top:-84px}
+  .hero.hero-centred > .hero-content{margin-top:-60px}
+  .hero.hero-centred .hero-actions{align-self:stretch;align-items:flex-start;flex-direction:row}
+  .hero.hero-centred .hero-actions .btn{width:auto}
+}
+/* Phone: the owl under the handwriting. */
+@media(max-width:980px){
+  .hero.hero-centred > .hero-mark{flex-direction:column-reverse;gap:6px}
+  .hero.hero-centred > .model-rail{margin-top:-40px}
+}
+/* Phone: the owl as wide as the handwriting; both behind the 3D model. */
+.hero.hero-centred > .hero-mark{z-index:-1}
+@media(max-width:980px){
+  .hero-mark-owl{width:calc(var(--mh) * 2.02);height:auto}
+  .hm-hand-svg{width:calc(var(--mh) * 2.02);height:auto}
+}
+/* Phone: the owl beside the handwriting, one height, as on desktop. */
+@media(max-width:980px){
+  .hero.hero-centred > .hero-mark{flex-direction:row;gap:10px}
+  .hero-mark{--mh:clamp(58px,15vw,96px)}
+  .hero-mark-owl{height:var(--mh);width:auto}
+  .hm-hand-svg{height:var(--mh);width:auto}
+}
+@media(max-width:980px){.hero.hero-centred > .model-rail{margin-top:40px}}
+
+/* The bar (2026-11-28): no handwriting; the owl larger, and SOBOOF typed onto it,
+   letter by letter, each time the bar comes in (assets/js/nav.js). */
+.brand-mark{position:relative;display:inline-grid;place-items:center}
+.brand .brand-mark svg.brand-logo{width:46px;height:40px}
+.brand-type{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);white-space:nowrap;
+  font-family:var(--ff-h);font-weight:800;font-size:11px;letter-spacing:.18em;color:var(--text);
+  text-shadow:0 0 6px var(--bg),0 0 2px var(--bg);pointer-events:none}
+.brand-type.typing::after{content:'';display:inline-block;width:1px;height:.95em;margin-left:2px;vertical-align:-.1em;background:currentColor;animation:brand-caret .7s steps(1) infinite}
+@keyframes brand-caret{50%{opacity:0}}
+.brand .brand-mark svg.brand-logo{width:62px;height:54px}
+.brand-type{font-size:10px;letter-spacing:.12em}
+/* The typed name beside the owl, not on it. */
+.brand-mark{display:inline-flex;align-items:center;gap:10px}
+.brand-type{position:static;transform:none;font-size:15px;letter-spacing:.22em;color:var(--accent);text-shadow:none;min-width:7.6em}
+/* A slimmer bar. */
+.brand .brand-mark svg.brand-logo{width:38px;height:33px}
+.brand-type{font-size:13px}
+.brand-mark{gap:8px}

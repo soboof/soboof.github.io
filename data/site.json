@@ -39,6 +39,17 @@
   "slots": {
     "hero": {
       "kind": "figure",
+      "figure": "meeuw2",
+      "motion": "idle",
+      "interact": "look",
+      "size": 0.75,
+      "view": "angle",
+      "hover": "none",
+      "color": "#6a0c8d",
+      "look": "tint"
+    },
+    "mirbreak": {
+      "kind": "figure",
       "figure": "tn",
       "interact": "pointer",
       "size": 0.7,
@@ -347,232 +358,6 @@
         }
       }
     },
-    "pythagoras-engine": {
-      "kind": "figure",
-      "figure": "clown-cow",
-      "hover": "play",
-      "motion": "idle",
-      "speed": 1.1,
-      "keys": {
-        "figure": "clown-cow",
-        "bones": [
-          "icosahedron_00R",
-          "octahedron_13R",
-          "tetrahedron_14R",
-          "tetrahedron_15R",
-          "octahedron_17R",
-          "truncatedtetrahedron_22R",
-          "triangularcupola_24R",
-          "squareantiprism_25R",
-          "squareantiprism_26R",
-          "squareantiprism_27R",
-          "squareantiprism_28R",
-          "tetrahedron_29R",
-          "tetrahedron_30R",
-          "tetrahedron_31L",
-          "tetrahedron_32R",
-          "octahedron_33L",
-          "disphenocingulum_34L",
-          "squarepyramid_35L",
-          "icosahedron_00_xR"
-        ],
-        "clip": {
-          "d": 2,
-          "e": "ease",
-          "k": [
-            {
-              "t": 0,
-              "q": [
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                [
-                  -0.14479,
-                  -0.4628,
-                  0.25701,
-                  0.83594
-                ],
-                [
-                  0.02541,
-                  -0.08209,
-                  -0.06005,
-                  0.99449
-                ],
-                [
-                  -0.01252,
-                  -0.02933,
-                  -0.25053,
-                  0.96758
-                ],
-                [
-                  0.00709,
-                  -0.00027,
-                  0.00781,
-                  0.99994
-                ],
-                [
-                  -0.04365,
-                  0.06242,
-                  -0.03712,
-                  0.9964
-                ],
-                null,
-                null,
-                null,
-                null,
-                [
-                  0.0224,
-                  -0.03098,
-                  0.18076,
-                  0.98278
-                ],
-                [
-                  -0.00068,
-                  0.00013,
-                  -0.01858,
-                  0.99983
-                ],
-                null,
-                null
-              ]
-            },
-            {
-              "t": 0.91,
-              "q": [
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                [
-                  -0.14479,
-                  -0.4628,
-                  0.25701,
-                  0.83594
-                ],
-                [
-                  0.02541,
-                  -0.08209,
-                  -0.06005,
-                  0.99449
-                ],
-                [
-                  -0.01252,
-                  -0.02933,
-                  -0.25053,
-                  0.96758
-                ],
-                [
-                  0.00709,
-                  -0.00027,
-                  0.00781,
-                  0.99994
-                ],
-                [
-                  -0.04365,
-                  0.06242,
-                  -0.03712,
-                  0.9964
-                ],
-                null,
-                null,
-                null,
-                null,
-                [
-                  -0.03621,
-                  0.06007,
-                  -0.06433,
-                  0.99546
-                ],
-                [
-                  -0.00068,
-                  0.00013,
-                  -0.01858,
-                  0.99983
-                ],
-                null,
-                null
-              ]
-            },
-            {
-              "t": 1.973,
-              "q": [
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                [
-                  -0.14479,
-                  -0.4628,
-                  0.25701,
-                  0.83594
-                ],
-                [
-                  0.02541,
-                  -0.08209,
-                  -0.06005,
-                  0.99449
-                ],
-                [
-                  -0.01252,
-                  -0.02933,
-                  -0.25053,
-                  0.96758
-                ],
-                [
-                  0.00709,
-                  -0.00027,
-                  0.00781,
-                  0.99994
-                ],
-                [
-                  -0.04365,
-                  0.06242,
-                  -0.03712,
-                  0.9964
-                ],
-                null,
-                null,
-                null,
-                null,
-                [
-                  0.0224,
-                  -0.03098,
-                  0.18076,
-                  0.98278
-                ],
-                [
-                  -0.00068,
-                  0.00013,
-                  -0.01858,
-                  0.99983
-                ],
-                null,
-                null
-              ]
-            }
-          ]
-        }
-      },
-      "look": "tint",
-      "color": "#8e1490"
-    },
-    "mirbreak": {
-      "kind": "figure",
-      "figure": "the-young-goat",
-      "interact": "pointer",
-      "motion": "idle",
-      "speed": 1.1,
-      "look": "tint",
-      "color": "#092734",
-      "size": 2.2
-    },
     "death-culture": {
       "kind": "model",
       "model": "pythagoras_m21.gltf",
@@ -592,6 +377,22 @@
       "hover": "spin",
       "interact": "none",
       "speed": 0.6
+    },
+    "pythagoras-engine": {
+      "kind": "figure",
+      "figure": "meeuw2",
+      "motion": "idle",
+      "size": 0.75,
+      "speed": 1.2,
+      "interact": "look",
+      "links": [
+        {
+          "sel": "#pythagoras-engine > a.btn",
+          "on": "hover",
+          "does": "jump"
+        }
+      ],
+      "view": "side"
     }
   },
   "theme": {

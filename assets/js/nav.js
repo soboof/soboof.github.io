@@ -30,3 +30,30 @@
     if (window.innerWidth > 980) set(false);
   });
 })();
+
+
+/* SOBOOF typed onto the bar's owl, a letter at a time, whenever the bar comes
+   in: at load where the bar shows, and on the homepage each time the big mark
+   lands in it (html.intro-top goes off). Reduced motion: written at once. */
+(function () {
+  var el = document.querySelector('header .brand-type');
+  if (!el) return;
+  var word = el.getAttribute('data-text') || 'SOBOOF';
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var timer = null;
+  function type() {
+    clearInterval(timer);
+    if (still) { el.textContent = word; return; }
+    var i = 0; el.textContent = ''; el.classList.add('typing');
+    timer = setInterval(function () {
+      i++; el.textContent = word.slice(0, i);
+      if (i >= word.length) { clearInterval(timer); setTimeout(function () { el.classList.remove('typing'); }, 1400); }
+    }, 110);
+  }
+  var root = document.documentElement;
+  var hidden = function () { return root.classList.contains('intro-top'); };
+  var was = hidden();
+  if (!was) type();
+  new MutationObserver(function () { var now = hidden(); if (was && !now) type(); if (now) el.textContent = ''; was = now; })
+    .observe(root, { attributes: true, attributeFilter: ['class'] });
+})();
