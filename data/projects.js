@@ -89,10 +89,21 @@ module.exports = [
             'face holds a triangular fragment of the room, so the piece changes as ' +
             'you move around it.',
     meta:   ['MIRROR', 'PLA', 'ONE-OFF'],
-    href:   'mirbreak.html',
-    cta:    'Inside Mirbreak',
+    href:   '/mirbreak/',
+    cta:    'See the gallery',
     accent: 'var(--accent)',
-    source: 'artworks',
+    /* The section stands on one photograph, edge to edge, its words on it;
+       the cards below are kept for if it goes back to source:'artworks'. */
+    source: 'backdrop',
+    backdrop: { img: 'mirbreak-backdrop.jpg',
+                alt: 'A Mirbreak mirror fox beside a small Christmas tree and a pomegranate, the tree and the fruit reflected in its facets',
+                /* The fox's left ear, drawn again over the title so the title runs behind it
+                   (shares of the photo; traced on its 2000×1333 pixels). Only its left and top
+                   edges need be true: the title ends inside it. */
+                front: 'polygon(20.65% 16.8%, 29.9% 16.58%, 29.5% 28.88%, 20.4% 28.88%, 20.5% 22.5%)',
+                /* Where the words stand, in % of the photo: the title block's right end and top;
+                   the paragraph's left, top and width (on the floor right of the pomegranate). */
+                place: { tx: 24, ty: 12.5, wx: 68, wy: 70, ww: 27 } },
     examples: [
       { slug: 'space-fox' },
       { slug: 'simorgh-phoenix' },
@@ -113,6 +124,18 @@ module.exports = [
     cta:    'See the prints',
     accent: 'var(--red)',
     source: 'prints',
+    /* Shown as a plate in the Hand Press Lab hero's manner, in place of the cards
+       (kept below, unshown): print 34 (sky-bodybags-07) upside down and cut from its
+       paper, its black ink cream by night and black by day, its clouds pink, hanging
+       through a gold band printed from a block, the title on the band, the page's
+       quote beside it. */
+    plate: {
+      night: 'death-culture/dc-crow-night.png',
+      day:   'death-culture/dc-crow-day.png',
+      band:  'death-culture/dc-band.png',
+      alt:   'Death Culture: a lino print hung upside down, a maze of roots and a skull above a tree that drops through pink clouds to a crow in flight',
+      quote: '<strong class="hl">Death culture</strong> is the absolute absence of tolerance: the banality of chanting death for the &ldquo;high-contrast other.&rdquo;',
+    },
     examples: [
       { img: 'death-culture-04' },
       { img: 'sky-bodybags-09' },

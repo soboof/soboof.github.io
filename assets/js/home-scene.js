@@ -49,6 +49,8 @@
     'pythagoras_m21.gltf': 'PE formation',
     'pe_model.obj': 'PE model',
     'pythagoras.obj': 'Pythagoras solid',
+    'pythagoras_m80.obj': 'PE formation, 80 modules',
+    'superadobe-complex.obj': 'SuperAdobe dome complex',
   };
   const DEFAULT_MODEL = 'pythagoras_m21.gltf';
   const GLTF_LOADER = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';
@@ -88,14 +90,48 @@
      little under the middle, a hot ground under it (the slot's colour, pink,
      then the site's gold), and a white window glint up to the left. No
      gradients: every band is flat, so it reads as drawn chrome. */
+  /* The ink outline: each skinned mesh's hull, pushed out along its normals
+     (smoothed over each corner, so it stays closed), drawn back-faced in ink. */
+  function inkMaterial() {
+    const m = new THREE.MeshLambertMaterial({ color: 0x120a1f, emissive: 0x120a1f, side: THREE.BackSide, skinning: true });
+    m.onBeforeCompile = sh => {
+      sh.uniforms.ink = { value: 0.55 };
+      sh.vertexShader = 'uniform float ink;\n' + sh.vertexShader.replace('#include <skinning_vertex>', '#include <skinning_vertex>\n transformed += normalize( objectNormal ) * ink;');
+    };
+    return m;
+  }
+  function inkHulls(group, inkMat) {
+    const pairs = [], meshes = [];
+    group.traverse(o => { if (o.isSkinnedMesh) meshes.push(o); });
+    for (const o of meshes) {
+      const g = o.geometry.clone(), p = g.getAttribute('position'), sum = new Map(), key = i => p.getX(i).toFixed(3) + ',' + p.getY(i).toFixed(3) + ',' + p.getZ(i).toFixed(3);
+      g.computeVertexNormals();
+      const nr = g.getAttribute('normal');
+      for (let i = 0; i < p.count; i++) { const k = key(i), v = sum.get(k) || [0, 0, 0]; v[0] += nr.getX(i); v[1] += nr.getY(i); v[2] += nr.getZ(i); sum.set(k, v); }
+      for (let i = 0; i < p.count; i++) { const v = sum.get(key(i)), l = Math.hypot(v[0], v[1], v[2]) || 1; nr.setXYZ(i, v[0] / l, v[1] / l, v[2] / l); }
+      const ink = new THREE.SkinnedMesh(g, inkMat);
+      ink.frustumCulled = false; ink.visible = false;
+      o.parent.add(ink);
+      ink.bind(o.skeleton, o.bindMatrix);
+      pairs.push({ mesh: o, own: o.material, ink });
+    }
+    return pairs;
+  }
+
   function chromeMatcap(hex, day) {
     const N = 256, cv = document.createElement('canvas');
     cv.width = cv.height = N;
     const g = cv.getContext('2d'), img = g.createImageData(N, N);
-    const C = new THREE.Color(hex), W = new THREE.Color(day ? DAY_SHINE : '#ffffff'), INK = new THREE.Color('#120a1f');
+    const C = new THREE.Color(hex);
+    /* A near-black colour is a black chrome (2026-11-29, Mirbreak's rose): black glass
+       with white glints, its ground in greys, no pink or gold; the same by day. */
+    const black = 0.2126 * C.r + 0.7152 * C.g + 0.0722 * C.b < 0.06;
+    const W = new THREE.Color(day && !black ? DAY_SHINE : '#ffffff'), INK = new THREE.Color('#120a1f');
     const PINK = new THREE.Color(day ? DAY_PINK : '#ec4899'), GOLD = new THREE.Color('#f5c542');
-    const sky = [W, C.clone().lerp(W, 0.78), C.clone().lerp(W, 0.5), C.clone().lerp(W, 0.22)];
-    const ground = [C.clone().multiplyScalar(0.45), C.clone().lerp(PINK, 0.6), PINK.clone().lerp(GOLD, 0.5), GOLD];
+    const sky = black ? [W, C.clone().lerp(W, 0.55), C.clone().lerp(W, 0.22), C.clone().lerp(W, 0.08)]
+      : [W, C.clone().lerp(W, 0.78), C.clone().lerp(W, 0.5), C.clone().lerp(W, 0.22)];
+    const ground = black ? [C.clone(), C.clone().lerp(W, 0.06), C.clone().lerp(W, 0.14), C.clone().lerp(W, 0.3)]
+      : [C.clone().multiplyScalar(0.45), C.clone().lerp(PINK, 0.6), PINK.clone().lerp(GOLD, 0.5), GOLD];
     for (let py = 0; py < N; py++) for (let px = 0; px < N; px++) {
       let x = (px + 0.5) / N * 2 - 1, y = 1 - (py + 0.5) / N * 2;
       const d = x * x + y * y;
@@ -202,8 +238,25 @@
     fetch(url).then(r => file.endsWith('.gltf') ? r.json().then(parseGLTF) : r.text().then(parseOBJ)).then(parsed => {
       const geo = buildGeometry(parsed);
       t.mesh = new THREE.Mesh(geo, mat);
-      group.add(t.mesh);
-      group.add(new THREE.LineSegments(new THREE.WireframeGeometry(geo), wireMat));
+      /* What the model stands in, so a slot can tip it (`rotX`, `rotY`, `rotZ`, radians, about its middle). */
+      t.orient = new THREE.Group();
+      group.add(t.orient);
+      /* Its corners, each once, for drips to fall from. */
+      const pa = geo.getAttribute('position'), seen = new Set();
+      t.corners = [];
+      for (let i = 0; i < pa.count; i++) {
+        const key = pa.getX(i).toFixed(3) + ',' + pa.getY(i).toFixed(3) + ',' + pa.getZ(i).toFixed(3);
+        if (!seen.has(key)) { seen.add(key); t.corners.push(new THREE.Vector3(pa.getX(i), pa.getY(i), pa.getZ(i))); }
+      }
+      t.orient.add(t.mesh);
+      t.orient.add(new THREE.LineSegments(new THREE.WireframeGeometry(geo), wireMat));
+      /* A slot's `solid` wireframe: the model's faces drawn into depth only (no colour),
+         nudged back a hair, so the lines on its far side are hidden behind its near
+         faces and the wireframe reads as a solid, not see-through. */
+      t.occ = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, side: THREE.DoubleSide }));
+      t.occ.renderOrder = -1;
+      t.occ.visible = false;
+      t.orient.add(t.occ);
       t.ready = true;
     }).catch(e => console.warn('model load failed:', url, e));
     return t;
@@ -232,7 +285,7 @@
     for (let i = 0; i < p.count; i++) { const v = sum.get(key(i)), l = Math.hypot(v[0], v[1], v[2]) || 1; nr.setXYZ(i, v[0] / l, v[1] / l, v[2] / l); }
     t.ink = new THREE.Mesh(g, inkMat);
     t.ink.visible = false;
-    t.group.add(t.ink);
+    (t.orient || t.group).add(t.ink);   // tipped with the model
     t.mats.push(t.popMat, t.chromeMat, inkMat);
   }
 
@@ -481,14 +534,33 @@
 
   /* The section in view: the lowest whose top has passed the probe, by where it
      stands (Studio can reorder and hide sections). */
+  /* A section that ends in a button (Open the builder, …) keeps the model until
+     that button has risen past the top fifth of the window (on a phone, or the
+     next slot has come well up the screen), and lets it go to the next slot then,
+     wherever the next section's top stands. A section
+     with no button hands over as before, when the next one's top passes 45%. */
+  const lastButton = el => {
+    if (!el || el.classList.contains('hero')) return null;
+    const bs = el.querySelectorAll('a.btn, button.btn');
+    return bs.length ? bs[bs.length - 1] : null;
+  };
   function activeIndex(){
     const probe = window.scrollY + window.innerHeight*0.45;
-    let idx = 0, best = -Infinity;
+    const doneLine = window.innerHeight*0.20;
+    let idx = 0, best = -Infinity, prevBtn = null;
     for (let i=0;i<sections.length;i++){
       const el = sections[i].sectEl;
       if (!el || el.offsetParent === null && el !== document.body && getComputedStyle(el).display === 'none') continue;
       const top = el.getBoundingClientRect().top + window.scrollY;
-      if (top <= probe && top > best) { best = top; idx = i; }
+      /* On a phone the next slot is in plain view well before the button has gone
+         up that far: there the model also goes on once that slot's top has passed
+         70% of the window. */
+      const rail = sections[i].railEl;
+      const railIn = window.innerWidth <= 980 && rail && rail.offsetParent !== null && rail.getBoundingClientRect().top <= window.innerHeight * 0.7;
+      const reached = prevBtn ? (prevBtn.getBoundingClientRect().top <= doneLine || railIn) : top <= probe;
+      if (reached && top > best) { best = top; idx = i; }
+      const b = lastButton(el);
+      prevBtn = b && b.offsetParent !== null ? b : null;
     }
     return idx;
   }
@@ -660,6 +732,59 @@
   let lastT = performance.now();
   let kTime = 0, kPlay = -1, lastSlot = null, lastNear = false, frames = 0;
 
+  /* ── the drip (a slot's `drip`: Death Culture's) ───────────────────────────
+     When the reader scrolls down past it, one drop of red gathers on the
+     model's tip (its lowest corner as it is turned now), swells there, lets go
+     and falls, stretching as it speeds up, and fades. One at a time: the next
+     comes with a later scroll down once this one has gone. Scrolling back up
+     brings none. */
+  const dripMat = new THREE.MeshBasicMaterial({ color: 0xc21d28, transparent: true, depthWrite: false });
+  const drop = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 12), dripMat);
+  drop.visible = false; drop.frustumCulled = false;
+  scene.add(drop);
+  const DROP_R = 0.11, GATHER = 0.5, FALL = 1.1;
+  const dripState = { on: false, t: 0, v: 0, p: new THREE.Vector3() };
+  let dripY = window.scrollY, dripDown = 0, dripUpAt = 0;
+  const dTip = new THREE.Vector3(), dV = new THREE.Vector3();
+  function runDrips(s, shown, dt, isDay) {
+    const y = window.scrollY, dy = y - dripY, now = performance.now();
+    dripY = y;
+    // A real scroll down: some steady way down, and not just after going up.
+    if (dy < 0) { dripDown = 0; dripUpAt = now; } else if (dy > 0) dripDown += dy;
+    const goingDown = dripDown >= 24 && now - dripUpAt > 400;
+    dripMat.color.set(isDay ? 0x9e1b24 : 0xc21d28);
+    const on = s && s.drip && shown && shown.kind === 'model' && shown.ready && shown.corners && shown.corners.length && shown.group.visible && shown.vis > 0.5;
+    if (on) {
+      // The tip: the corner lowest in the scene as the model is turned now.
+      shown.mesh.updateMatrixWorld(true);
+      let low = Infinity;
+      for (const c of shown.corners) { dV.copy(c).applyMatrix4(shown.mesh.matrixWorld); if (dV.y < low) { low = dV.y; dTip.copy(dV); } }
+    }
+    const d = dripState;
+    if (!d.on && on && goingDown && dy > 0) { d.on = true; d.t = 0; d.v = 0; dripDown = 0; }
+    if (!d.on) { drop.visible = false; return; }
+    d.t += dt;
+    let r = DROP_R, sy = 1, fade = 1;
+    if (d.t < GATHER) {
+      // Gathering on the tip, which it keeps to as the model turns.
+      const g = d.t / GATHER;
+      d.p.copy(on ? dTip : d.p);
+      r = DROP_R * (0.25 + 0.75 * g);
+      sy = 1 + 0.45 * g;
+    } else {
+      d.v += 9 * dt;
+      d.p.y -= d.v * dt;
+      sy = 1.3 + Math.min(1.6, d.v * 0.22);
+      fade = Math.max(0, 1 - (d.t - GATHER) / FALL);
+      if (fade <= 0) { d.on = false; drop.visible = false; return; }
+    }
+    drop.visible = true;
+    const w = r / Math.sqrt(sy);   // as long as it stretches, as much narrower
+    drop.scale.set(w, r * sy, w);
+    drop.position.set(d.p.x, d.p.y - r * sy * (d.t < GATHER ? 0.9 : 0), d.p.z);
+    dripMat.opacity = Math.min(1, fade * 1.4);
+  }
+
   function tick(now){
     const dtMs = Math.min(50, (now || performance.now()) - lastT);
     lastT = now || performance.now();
@@ -756,10 +881,21 @@
     /* A slot can pin the turn it rests at (`yaw`, radians): a slot in the middle of
        the screen sits on the line between the two three-quarter turns, and which one
        it took flipped from one phone to another. */
-    const rest = figure ? (s && typeof s.yaw === 'number' ? s.yaw : (cur.x < 0 ? 0.45 : -0.45)) : 0;
+    const rest = s && typeof s.yaw === 'number' ? s.yaw : figure ? (cur.x < 0 ? 0.45 : -0.45) : 0;   // a model can be turned too (2026-11-29)
     let yawT, pitchT, rate = 0.10;
     if (interact === 'scroll') {
-      yawT = rest + scrollDrivenYaw();
+      /* `scrollTurn: 'section'`: it turns with the scroll past its own slot, at its
+         resting turn when the slot stands in the middle of the screen (on a phone as on
+         a desktop), `turns` half turns for each screen's height scrolled; so a side of it
+         can be set to face the reader as it is seen. Otherwise with the whole page's
+         scroll, as before. */
+      let byScroll;
+      if (s && s.scrollTurn === 'section') {
+        const rail = sections[idx].railEl || sections[idx].sectEl, rr = rail ? rail.getBoundingClientRect() : null;
+        const off = rr ? ((rr.top + rr.bottom) / 2 - window.innerHeight / 2) / window.innerHeight : 0;
+        byScroll = -off * Math.PI * (typeof s.turns === 'number' ? s.turns : 1);
+      } else byScroll = scrollDrivenYaw();
+      yawT = rest + byScroll;
       pitchT = view === 'auto' ? (figure ? 0.12 : (yawT - rest) * 0.32) : VIEW_PITCH[view];
     } else {
       if (interact === 'none' && !still) autoYaw += cur.rotY * (s && s.spin != null ? s.spin / 0.17 : 1);
@@ -805,6 +941,10 @@
         t.mat.depthWrite = cur.wire < 0.5;
         t.wireMat.color.setRGB(cur.r, cur.g, cur.b);
         t.wireMat.opacity = mInk ? 0 : cur.wire * 0.85 + 0.06;
+        if (t.occ) t.occ.visible = !!(s && t === shown && s.solid) && cur.wire > 0.5;
+        if (t.orient) t.orient.rotation.x = s && t === shown && typeof s.rotX === 'number' ? s.rotX : 0;
+        if (t.orient) t.orient.rotation.z = s && t === shown && typeof s.rotZ === 'number' ? s.rotZ : 0;
+        if (t.orient) t.orient.rotation.y = s && t === shown && typeof s.rotY === 'number' ? s.rotY : 0;
       } else {
         const look = (s && t === shown && s.look) || 'own';
         /* "Shade": every face keeps how light or dark its own colour is, laid on
@@ -858,26 +998,8 @@
           const grad = new THREE.DataTexture(new Uint8Array([22, 22, 22, 255, 72, 72, 72, 255, 165, 165, 165, 255]), 3, 1, THREE.RGBAFormat);
           grad.minFilter = grad.magFilter = THREE.NearestFilter; grad.generateMipmaps = false; grad.needsUpdate = true;
           t.popMat = new THREE.MeshToonMaterial({ color: 0xffffff, vertexColors: true, gradientMap: grad, side: THREE.DoubleSide, skinning: true });
-          t.inkMat = new THREE.MeshLambertMaterial({ color: 0x120a1f, emissive: 0x120a1f, side: THREE.BackSide, skinning: true });
-          t.inkMat.onBeforeCompile = sh => {
-            sh.uniforms.ink = { value: 0.55 };
-            sh.vertexShader = 'uniform float ink;\n' + sh.vertexShader.replace('#include <skinning_vertex>', '#include <skinning_vertex>\n transformed += normalize( objectNormal ) * ink;');
-          };
-          const meshes = [];
-          t.group.traverse(o => { if (o.isSkinnedMesh) meshes.push(o); });
-          for (const o of meshes) {
-            // The outline's normals smoothed over each corner, so the pushed-out hull stays closed.
-            const g = o.geometry.clone(), p = g.getAttribute('position'), sum = new Map(), key = i => p.getX(i).toFixed(3) + ',' + p.getY(i).toFixed(3) + ',' + p.getZ(i).toFixed(3);
-            g.computeVertexNormals();
-            const nr = g.getAttribute('normal');
-            for (let i = 0; i < p.count; i++) { const k = key(i), v = sum.get(k) || [0, 0, 0]; v[0] += nr.getX(i); v[1] += nr.getY(i); v[2] += nr.getZ(i); sum.set(k, v); }
-            for (let i = 0; i < p.count; i++) { const v = sum.get(key(i)), l = Math.hypot(v[0], v[1], v[2]) || 1; nr.setXYZ(i, v[0] / l, v[1] / l, v[2] / l); }
-            const ink = new THREE.SkinnedMesh(g, t.inkMat);
-            ink.frustumCulled = false; ink.visible = false;
-            o.parent.add(ink);
-            ink.bind(o.skeleton, o.bindMatrix);
-            t.popPairs.push({ mesh: o, own: o.material, ink });
-          }
+          t.inkMat = inkMaterial();
+          t.popPairs = inkHulls(t.group, t.inkMat);
         }
         if (t.popPairs) for (const pp of t.popPairs) {
           const want = pop ? t.popMat : chrome ? t.chromeMat : pp.own;
@@ -899,7 +1021,12 @@
       const t = shown;
       const posing = pose.thing === t && pose.q;
       const speed = s && s.speed != null ? s.speed : 1;
-      if (!posing) {
+      /* motion 'none': it stands still at its rest, no clip. */
+      const stillPose = s && s.motion === 'none';
+      if (!posing && stillPose) {
+        for (const a of Object.values(t.actions)) if (a.__on || a.isRunning()) { a.stop(); a.__on = false; }
+        for (let i = 0; i < t.bones.length; i++) t.bones[i].quaternion.copy(t.rest[i]);
+      } else if (!posing) {
         const want = (pounce.clip && t.actions[pounce.clip]) ? pounce.clip : (rk && t.actions[rk]) ? rk : ((s && s.motion && s.motion !== 'auto' && t.actions[s.motion]) ? s.motion : ((t.info && t.info.play) || 'idle'));
         for (const [name, a] of Object.entries(t.actions)) {
           const on = name === want;
@@ -1024,6 +1151,7 @@
       lastLabel = tgt.label;
     }
 
+    if (!still) runDrips(s, shown, dt, isDay);   // none with reduced motion
     renderer.render(scene, cam);
 
     /* Where a posed figure's joints are on the screen, for Studio's handles. */
@@ -1049,6 +1177,27 @@
     setSlots(slots) { SLOTS = slots || {}; },
     active: () => (ALL[activeIndex()] || STATES[0]).id,
     trigger,
+    /* For the Pythagoras Engine section's build stage (pe-build.js): a figure from
+       the cast, dressed in this scene's chrome and ink, and its keys sampled as here. */
+    loadFigure: name => Promise.all([loadCast(), loadLoader()]).then(([cast]) => new Promise((res, rej) =>
+      new THREE.GLTFLoader().load('/assets/models/cast/' + name + '.gltf', gltf => res({ gltf, info: cast.find(c => c.file === name + '.gltf') || {} }), undefined, rej))),
+    dressChrome(root, color) {
+      const mat = new THREE.MeshMatcapMaterial({ side: THREE.DoubleSide, skinning: true });
+      const pairs = inkHulls(root, inkMaterial());
+      for (const p of pairs) { p.mesh.material = mat; p.ink.visible = true; }
+      let key = '';
+      return { update(day) {
+        const k = (color || '#7c3aed') + (day ? '|day' : '');
+        if (k === key) return;
+        key = k;
+        if (mat.matcap) mat.matcap.dispose();
+        mat.matcap = chromeMatcap(color || '#7c3aed', day);
+        mat.needsUpdate = true;
+      } };
+    },
+    sampleKeys,
+    /** The drip as it is now (to check it): showing, its age, its height. */
+    drip: () => ({ on: dripState.on, t: +dripState.t.toFixed(2), y: +dripState.p.y.toFixed(2) }),
     pose: {
       /** Start posing the figure a slot plays: resolves to its bones once it is loaded. */
       start(slotId) {

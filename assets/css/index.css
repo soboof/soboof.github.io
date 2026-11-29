@@ -1183,3 +1183,143 @@ body.day .hero-mark-owl path,body.day .hero-mark-owl circle{fill:rgb(var(--accen
 .brand .brand-mark svg.brand-sig{width:auto;height:46px;margin:-4px 0}
 /* The hero logo a third taller than the old owl's height: one drawing now stands where the owl and the name stood side by side. */
 .hero-mark .hm-logo{height:calc(var(--mh) * 1.3);width:auto}
+
+/* ── A PROJECT ON ITS PHOTOGRAPH (Mirbreak, 2026-11-29) ──
+   data/projects.js source:'backdrop'. The section runs edge to edge on one
+   photograph: the picture sharp, centred, at the bottom, its edges melting
+   into its own wall (the photo's empty top-left corner, enlarged and
+   softened) carried out to the section's edges. Its words are set on the
+   picture itself, by the picture's own coordinates (--bd-* from the data, in
+   % of the photo), so they keep their place on it at every width: the title
+   runs behind the statue (the part it passes is the same photo again, cut to
+   that shape, .bd-front, over the title), the paragraph on the floor beside
+   it. The joins with the sections before and after are dry-brush edges in
+   the page's ground (assets/img/brush-edge-*.svg). The photograph is light,
+   so its words are in dark ink by night and by day. The picture sits under
+   the 3D scene, the words and the cut-out over it. */
+section.proj-backdrop{
+  --px:max(28px,calc((100vw - 1280px) / 2 + 28px));
+  --art-w:min(90vw,1180px);
+  --art-h:calc(var(--art-w) * .6665);
+  --art-b:190px;                                 /* the photo's bottom, up from the section's */
+  --fx:calc(50% - var(--art-w) / 2);              /* the photo's left */
+  --fy:calc(100% - var(--art-b) - var(--art-h));  /* the photo's top */
+  --edge:180px;
+  --text:#0a0908;--muted:#3c3a34;--border:rgba(10,9,8,.22);
+  max-width:none;margin:0;z-index:auto;color:var(--text);
+  padding:150px var(--px) calc(var(--art-h) + var(--art-b));
+}
+section.proj-backdrop > .model-rail{right:var(--px);top:var(--edge);bottom:var(--edge)}
+.proj-backdrop .bd-art{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:#dcdcde}
+.proj-backdrop .bd-ext{position:absolute;inset:-40px;background-size:520% 520%;background-position:0 0;background-repeat:no-repeat;filter:blur(16px)}
+.proj-backdrop .bd-img,.proj-backdrop .bd-front{
+  position:absolute;left:50%;bottom:var(--art-b);transform:translateX(-50%);
+  width:var(--art-w);height:auto;max-width:none;display:block;
+}
+.proj-backdrop .bd-img{
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 10%,#000 90%,transparent),linear-gradient(to bottom,transparent,#000 10%,#000 94%,transparent);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to right,transparent,#000 10%,#000 90%,transparent),linear-gradient(to bottom,transparent,#000 10%,#000 94%,transparent);
+  mask-composite:intersect;
+}
+.proj-backdrop .bd-front{z-index:3;pointer-events:none}
+/* The words on the picture. */
+section.proj-backdrop > .sec-head{position:static;margin:0}
+.proj-backdrop .sec-id{
+  position:absolute;z-index:2;
+  right:calc(100% - var(--fx) - var(--art-w) * var(--bd-tx) / 100);
+  top:calc(var(--fy) + var(--art-h) * var(--bd-ty) / 100);
+}
+/* As large as the room between the page margin and where it ends behind the statue allows (the word is about 5 of its own heights wide). */
+.proj-backdrop .sec-title{white-space:nowrap;line-height:.95;
+  font-size:min(calc(var(--art-w) * .068),calc((50vw - var(--art-w) / 2 + var(--art-w) * var(--bd-tx) / 100 - var(--px)) / 5.1))}
+.proj-backdrop .sec-role{margin-top:calc(var(--art-w) * .012)}
+.proj-backdrop .proj-bar{margin:calc(var(--art-w) * .014) 0 0;padding:0;border:0;justify-content:flex-start}
+.proj-backdrop .sec-sub{
+  position:absolute;z-index:2;max-width:none;
+  left:calc(var(--fx) + var(--art-w) * var(--bd-wx) / 100);
+  top:calc(var(--fy) + var(--art-h) * var(--bd-wy) / 100);
+  width:calc(var(--art-w) * var(--bd-ww) / 100);
+}
+section.proj-backdrop > .proj-go{position:absolute;z-index:2;left:var(--px);bottom:calc(var(--edge) + 10px);margin:0}
+/* The joins: the page's ground, cut with a dry brush. */
+.proj-backdrop .bd-art::before,.proj-backdrop .bd-art::after{
+  content:'';position:absolute;left:-2px;right:-2px;height:var(--edge);z-index:1;background:var(--bg);
+  -webkit-mask-size:calc(var(--edge) * 7.8) 100%;mask-size:calc(var(--edge) * 7.8) 100%;   /* the brush keeps its shape at every height */-webkit-mask-repeat:repeat-x;mask-repeat:repeat-x;
+}
+.proj-backdrop .bd-art::before{top:-1px;-webkit-mask-image:url(/assets/img/brush-edge-top.svg);mask-image:url(/assets/img/brush-edge-top.svg)}
+.proj-backdrop .bd-art::after{bottom:-1px;-webkit-mask-image:url(/assets/img/brush-edge-bottom.svg);mask-image:url(/assets/img/brush-edge-bottom.svg);-webkit-mask-position:300px 0;mask-position:300px 0}
+.proj-backdrop .sec-num::before{background:currentColor;opacity:.6}
+.proj-backdrop .model-rail::before,.proj-backdrop .model-rail::after{border-color:rgba(10,9,8,.3) !important}
+.proj-backdrop .model-rail .rail-tick{color:rgba(10,9,8,.45) !important}
+.proj-backdrop .sec-title,.proj-backdrop .sec-role{color:var(--text) !important}
+.proj-backdrop .sec-sub{color:var(--muted) !important}
+/* Its small gold labels deepened to read on the light photograph (the section's --proj is set inline). */
+.proj-backdrop .sec-num,.proj-backdrop .proj-status{color:#7a5c0c !important}
+body.day .proj-backdrop .sec-num,body.day .proj-backdrop .proj-status{color:#6b4ea3 !important}
+/* Phone: one column on the photograph's own wall, carried down: the 3D slot,
+   the title on the wall above the statue, the photograph, then the button and
+   the words on the floor below it. The cut-out is the photograph here, in the
+   column (the title no longer runs behind the statue). */
+@media(max-width:980px){
+  section.proj-backdrop{
+    --art-w:100vw;--edge:130px;
+    display:flex;flex-direction:column;align-items:stretch;
+    padding:calc(var(--edge) + 10px) 22px calc(var(--edge) + 20px);
+  }
+  section.proj-backdrop > .model-rail{order:1;top:auto;bottom:auto}
+  section.proj-backdrop > .sec-head{display:contents}
+  .proj-backdrop .sec-id{order:2;position:static;margin-top:18px}
+  .proj-backdrop .sec-title{font-size:clamp(38px,11vw,52px)}
+  .proj-backdrop .bd-img{display:none}
+  .proj-backdrop .bd-front{
+    order:3;position:relative;left:auto;bottom:auto;transform:none;z-index:-1;   /* under the 3D scene, as on desktop */
+    width:100vw;margin:0 -22px;clip-path:none !important;
+    -webkit-mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 90%,transparent);
+    mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 90%,transparent);
+  }
+  section.proj-backdrop > .proj-go{order:4;position:static;align-self:flex-start;margin-top:4px}
+  .proj-backdrop .sec-sub{order:5;position:static;width:auto;margin-top:22px}
+}
+
+/* ── DEATH CULTURE AS A PLATE (2026-11-29) ──
+   data/projects.js `plate`: the section opens on a plate set as the Hand Press
+   Lab's hero is (printing-lab.css .hero-plate): a lino print cut from its paper
+   (print 34, upside down), its ink cream by night and black by day, hanging
+   through a band of gold printed from a block; the name set on the band in
+   the print's black ink, the page's quote on the band's other end. Every size
+   is a share of the plate's own width (cqw), so it holds together at any size. */
+.proj-plate .dc-plate{position:relative;container-type:inline-size;aspect-ratio:100 / 60;margin:0 0 30px}
+.dc-plate .dc-band{position:absolute;left:0;right:0;top:9cqw;width:100%;height:21cqw;object-fit:fill;pointer-events:none}
+.dc-plate .dc-print{position:absolute;top:0;left:41cqw;height:100%;width:auto;pointer-events:none;display:none}
+.dc-plate .dc-print.night{display:block}
+body.day .dc-plate .dc-print.night{display:none}
+body.day .dc-plate .dc-print.day{display:block}
+.dc-plate .dc-lockup{position:absolute;left:4cqw;top:12cqw;width:34cqw;z-index:2}
+.dc-plate .dc-lockup .sec-num{font-size:1.15cqw;color:rgba(23,21,15,.75) !important;margin-bottom:1cqw}
+.dc-plate .dc-lockup .sec-num::before{background:rgba(23,21,15,.55) !important;width:2.6cqw}
+.dc-plate .dc-lockup .sec-title{font-size:5.4cqw;line-height:1;color:#17150f !important;text-shadow:none !important}
+.dc-plate .dc-lockup .sec-role{font-size:1.45cqw;margin-top:1.2cqw;color:rgba(23,21,15,.78) !important}
+.dc-plate .dc-quote{position:absolute;right:4cqw;top:12.5cqw;width:24cqw;z-index:2}
+.dc-plate .dc-quote p{margin:0;font-family:var(--ff-h);font-style:italic;font-weight:500;font-size:1.5cqw;line-height:1.46;color:#17150f;text-align:right}
+.dc-plate .dc-quote .hl{font-style:normal;font-weight:800;color:#8a2a1f}
+.proj-plate .dc-words{max-width:560px;margin:0 0 26px}
+/* Phone: the print large in the middle, the band across its roots, the name on
+   the band; the quote after the plate as words. */
+@media(max-width:700px){
+  .proj-plate .dc-plate{aspect-ratio:100 / 128;margin-bottom:120px}
+  .dc-plate .dc-band{top:6cqw;height:46cqw}
+  .dc-plate .dc-print{left:auto;right:-4cqw;height:100%}
+  .dc-plate .dc-lockup{left:5cqw;top:10cqw;width:58cqw}
+  .dc-plate .dc-lockup .sec-num{font-size:2.6cqw}
+  .dc-plate .dc-lockup .sec-title{font-size:10.5cqw}
+  .dc-plate .dc-lockup .sec-role{font-size:3.2cqw}
+  .dc-plate .dc-quote{left:0;right:0;top:calc(100% + 10px);width:auto}
+  .dc-plate .dc-quote p{font-size:15px;text-align:left;color:var(--text)}
+  .dc-plate .dc-quote .hl{color:var(--red)}
+}
+/* The 3D model in front of the plate (2026-11-29): the section stacks with the
+   page, not over it, and the plate goes under the scene; the words and button
+   below it stay where the page puts them, the model drawn over them too. */
+section.proj-plate{z-index:auto}
+.proj-plate .dc-plate{z-index:-1}

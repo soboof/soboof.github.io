@@ -8,13 +8,22 @@
 
    The data is assets/models/build/<name>.json, made from the formation with
    PE's own engine (each module its own solid, in its own colour, standing on
-   its lowest point): { name, modules: [{ c: '#rrggbb', v: [x,y,z…], f: [i,j,k…] }] }. */
+   its lowest point): { name, modules: [{ c: '#rrggbb', v: [x,y,z…], f: [i,j,k…] }] }.
+
+   Whole, it comes alive (2026-11-29): the formation's rigged figure from the
+   cast takes its place, fitted to it, dressed as the 3D slots dress a figure
+   (home-scene.js: its chrome and ink), playing its motion with the keys made
+   for it in Studio, and turning round to face the reader (the view goes on
+   circling with the scroll; it keeps turning to face it). What it plays is kept with
+   the slots in data/site.json, as "pe-build": { figure, look, color, keys }. */
 (function () {
   const stages = document.querySelectorAll('.pe-build');
   if (!stages.length || !window.THREE) return;
   const ease = t => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
   const DONE = 0.9;     // built by 90% of the hold; the rest shows it whole
   const GROW = 1.5;     // a module grows over a module and a half of scroll
+  const FACE = 4;      // how quickly the finished figure turns to face the reader
+  const finale = (() => { try { return (JSON.parse(document.getElementById('sbf-site').textContent).slots || {})['pe-build'] || null; } catch (e) { return null; } })();
   stages.forEach(stage);
 
   function stage(el) {
@@ -64,11 +73,61 @@
       for (const m of data.modules) for (let i = 0; i < m.v.length; i += 3) reach = Math.max(reach, Math.hypot(m.v[i] - centre.x, m.v[i + 2] - centre.z));
       pad = String(mods.length).length;
       ready = true;
+      if (finale && finale.figure && window.SBF_SCENE && window.SBF_SCENE.loadFigure) alive(box);
       size();
       shown = target();
       draw();
       wake();
     }).catch(e => console.warn('pe-build: could not read', el.dataset.build, e));
+
+    /* The figure that takes the finished formation's place. */
+    let fig = null;
+    function alive(box) {
+      window.SBF_SCENE.loadFigure(finale.figure).then(({ gltf, info }) => {
+        const inner = gltf.scene;
+        let bones = [];
+        inner.traverse(o => { if (o.isSkinnedMesh) { o.frustumCulled = false; if (!bones.length) bones = o.skeleton.bones.slice(); } });
+        const dress = window.SBF_SCENE.dressChrome(inner, finale.color);
+        // Fitted to the formation: as tall, standing where it stood, about the same upright axis.
+        inner.updateMatrixWorld(true);
+        const fb = new THREE.Box3().setFromObject(inner), fc = fb.getCenter(new THREE.Vector3());
+        inner.position.set(-fc.x, -fb.min.y, -fc.z);
+        const fit = new THREE.Group();
+        fit.scale.setScalar((box.max.y - box.min.y) / Math.max(1e-6, fb.max.y - fb.min.y));
+        fit.add(inner);
+        const holder = new THREE.Group();
+        holder.position.set(centre.x, box.min.y, centre.z);
+        holder.add(fit);
+        holder.visible = false;
+        scene.add(holder);
+        const mixer = new THREE.AnimationMixer(inner);
+        const clip = gltf.animations.find(a => a.name === (finale.motion || info.play || 'idle')) || gltf.animations[0];
+        if (clip) mixer.clipAction(clip).play();
+        const k = finale.keys;
+        const keyed = !!(k && k.clip && k.clip.k && k.clip.k.length && Array.isArray(k.bones) &&
+          k.bones.length === bones.length && k.bones.every((n, i) => n === bones[i].name));
+        fig = { holder, mixer, dress, bones, rest: bones.map(b => b.quaternion.clone()), keys: keyed ? k : null,
+          q: bones.map(() => new THREE.Quaternion()), kt: 0, yaw: 0, front: (info.turn || 0) + Math.PI };
+        draw(); wake();
+      }).catch(e => console.warn('pe-build: the figure did not load', e));
+    }
+    function liven(dt) {
+      if (!fig) return;
+      fig.dress.update(document.body.classList.contains('day'));
+      fig.mixer.update(dt);
+      if (fig.keys) {
+        const clip = fig.keys.clip, d = clip.d || 2;
+        fig.kt = (fig.kt + dt) % d;
+        window.SBF_SCENE.sampleKeys(fig, clip, fig.kt, fig.q);
+        for (let i = 0; i < fig.bones.length; i++) if (clip.k.some(kk => kk.q[i])) fig.bones[i].quaternion.copy(fig.q[i]);
+      }
+      // Its front (the cast's turn, as the slots read it) to the view: the short way round, eased.
+      let d = (viewTurn + fig.front - fig.yaw) % (Math.PI * 2);
+      if (d > Math.PI) d -= Math.PI * 2; else if (d < -Math.PI) d += Math.PI * 2;
+      fig.yaw += d * (1 - Math.exp(-dt * FACE));
+      fig.holder.rotation.y = fig.yaw;
+    }
+    const whole = () => fig && shown >= DONE;
 
     function size() {
       const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -87,15 +146,18 @@
       return Math.min(1, Math.max(0, (top - pin.getBoundingClientRect().top) / span));
     }
 
-    let shown = 0;
+    let shown = 0, viewTurn = 0.55;
     function draw() {
       const n = mods.length;
       const built = Math.min(1, shown / DONE) * (n - 1 + GROW);
       let placed = 0;
+      const done = whole();
+      if (fig) fig.holder.visible = done;
+      if (!done && fig) fig.yaw = 0;    // it turns to the reader from where the formation stood
       for (let i = 0; i < n; i++) {
         const k = Math.min(1, Math.max(0, (built - i) / GROW));
         const m = mods[i];
-        m.visible = k > 0;
+        m.visible = k > 0 && !done;
         if (k > 0) m.scale.setScalar(Math.max(0.0001, ease(k)));
         if (k >= 1) placed++;
       }
@@ -106,7 +168,7 @@
       // The view: a little above level, half round it over the hold, far enough
       // back that the whole formation fits whichever way it is turned (its
       // nearest side counted, which perspective draws larger).
-      const turn = 0.55 + shown * Math.PI;
+      const turn = viewTurn = 0.55 + shown * Math.PI;
       const up = 0.3;
       const tv = Math.tan(cam.fov * Math.PI / 360), th = tv * cam.aspect;
       const d = (Math.max((half * Math.cos(up) + reach * Math.sin(up)) / tv, reach / th) + reach * 0.5) * 1.06;
@@ -125,8 +187,10 @@
       const p = target();
       shown += (p - shown) * (1 - Math.exp(-dt * 9));
       if (Math.abs(p - shown) < 0.0005) shown = p;
+      if (whole()) liven(dt);
       draw();
-      if (shown !== p && onScreen && !document.hidden) raf = requestAnimationFrame(tick);
+      // Kept going while it is catching up with the scroll, and while the figure lives.
+      if ((shown !== p || whole()) && onScreen && !document.hidden) raf = requestAnimationFrame(tick);
     }
     function wake() {
       if (!ready || raf || !onScreen || document.hidden) return;

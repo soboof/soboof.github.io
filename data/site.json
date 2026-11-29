@@ -63,11 +63,74 @@
     },
     "mirbreak": {
       "kind": "figure",
-      "figure": "tn",
-      "interact": "pointer",
-      "size": 1.35,
+      "figure": "rose",
+      "look": "chrome",
+      "interact": "scroll",
       "view": "angle",
+      "size": 1.2,
       "hover": "nod",
+      "scrollTurn": "section",
+      "turns": 1,
+      "yaw": 1.95,
+      "color": "#ff0000",
+      "motion": "none"
+    },
+    "death-culture": {
+      "kind": "model",
+      "model": "pythagoras_m80.obj",
+      "size": 1.65,
+      "speed": 0.7,
+      "hover": "none",
+      "smooth": 2,
+      "look": "wire",
+      "solid": true,
+      "rotX": 2.0944,
+      "rotZ": 1.5708,
+      "rotY": 3.1416
+    },
+    "superadobe": {
+      "kind": "model",
+      "model": "superadobe-complex.obj",
+      "look": "shaded",
+      "color": "#d8c6a0",
+      "size": 1,
+      "interact": "none",
+      "speed": 0.6,
+      "hover": "none"
+    },
+    "contact": {
+      "kind": "figure",
+      "model": "pythagoras.obj",
+      "figure": "lil-lobster",
+      "motion": "idle",
+      "hover": "spin",
+      "interact": "none",
+      "speed": 0.6,
+      "look": "tint"
+    },
+    "pythagoras-engine": {
+      "kind": "figure",
+      "figure": "meeuw2",
+      "motion": "idle",
+      "size": 0.75,
+      "speed": 1.2,
+      "links": [
+        {
+          "sel": "#pythagoras-engine > a.btn",
+          "on": "hover",
+          "does": "jump"
+        }
+      ],
+      "view": "side",
+      "interact": "reader"
+    },
+    "about": {
+      "look": "chrome"
+    },
+    "pe-build": {
+      "kind": "figure",
+      "figure": "tn",
+      "look": "chrome",
       "keys": {
         "figure": "tn",
         "bones": [
@@ -369,54 +432,7 @@
             }
           ]
         }
-      },
-      "look": "chrome"
-    },
-    "death-culture": {
-      "kind": "model",
-      "model": "pythagoras_m21.gltf",
-      "size": 1.65,
-      "speed": 0.7,
-      "hover": "nod",
-      "smooth": 2,
-      "look": "wire"
-    },
-    "superadobe": {
-      "kind": "figure",
-      "model": "pythagoras.obj",
-      "figure": "the-young-goat",
-      "smooth": 3,
-      "look": "pop",
-      "interact": "none"
-    },
-    "contact": {
-      "kind": "figure",
-      "model": "pythagoras.obj",
-      "figure": "lil-lobster",
-      "motion": "idle",
-      "hover": "spin",
-      "interact": "none",
-      "speed": 0.6,
-      "look": "tint"
-    },
-    "pythagoras-engine": {
-      "kind": "figure",
-      "figure": "meeuw2",
-      "motion": "idle",
-      "size": 0.75,
-      "speed": 1.2,
-      "links": [
-        {
-          "sel": "#pythagoras-engine > a.btn",
-          "on": "hover",
-          "does": "jump"
-        }
-      ],
-      "view": "side",
-      "interact": "reader"
-    },
-    "about": {
-      "look": "chrome"
+      }
     }
   },
   "theme": {

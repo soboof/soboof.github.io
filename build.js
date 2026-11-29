@@ -1031,29 +1031,63 @@ ${mark.replace(/^ {6}/, '        ')}        <div class="sec-num">${String(i + 1)
   </div>
   <a href="${attr(p.href)}" class="btn primary proj-go"${rel}>${attr(p.cta)} &rarr;</a>
 </section>`;
-    const grid = isImage ? '' : `  <div class="ex-grid">
-${exampleCards(p, artworks, prints)}
+    /* A project with source:'backdrop' stands on one photograph across the
+       whole width (Mirbreak): the picture sharp in the middle, its own wall
+       carried out to the edges, the page's ground fading into it above and
+       below; its words and button on it, no cards. */
+    const isBackdrop = p.source === 'backdrop' && p.backdrop;
+    const bd = p.backdrop || {};
+    const art = isBackdrop ? `  <div class="bd-art">
+    <div class="bd-ext" aria-hidden="true" style="background-image:url('/assets/img/${attr(bd.img)}')"></div>
+    <img class="bd-img" src="/assets/img/${attr(bd.img)}" alt="${attr(bd.alt)}" loading="lazy" decoding="async" width="2000" height="1333">
   </div>
-  `;
-    return `<!-- ── PROJECT · ${p.name.toUpperCase()} ── -->
-<section id="${attr(p.id)}" class="${side} proj-sec" style="--proj:${p.accent}">
-  <div class="model-rail" data-section="${attr(p.id)}">
-    <span class="rail-tick top">· · · ${attr(abbr)} ↑</span>
-    <span class="rail-tick bot">· · · ${attr(abbr)} ↓</span>
-  </div>
-  <div class="sec-head${isImage ? ' sec-head-img' : ''}">
-    <div class="sec-id">
+${bd.front ? `  <img class="bd-front" src="/assets/img/${attr(bd.img)}" alt="" aria-hidden="true" loading="lazy" decoding="async" style="clip-path:${attr(bd.front)}">
+` : ''}` : '';
+    /* Where its words stand on the photograph, as shares of the picture: the
+       title's right end and top, the paragraph's left, top and width. */
+    const place = isBackdrop && bd.place
+      ? Object.entries(bd.place).map(([k, v]) => `;--bd-${k}:${Number(v)}`).join('') : '';
+    /* The tags and count; a backdrop keeps them under its title. */
+    const bar = ind => `${ind}<div class="proj-bar">
+${ind}  <div class="proj-meta">${meta}</div>
+${ind}  <span class="proj-status">${attr(sub(p.status))}</span>
+${ind}</div>
+`;
+    /* A project with a plate (Death Culture) shows it in place of its cards and its
+       heading row: the print on a printed band, its name and the quote set on the band. */
+    const pl = p.plate;
+    const plate = pl ? `  <div class="dc-plate">
+    <img class="dc-band" src="/assets/img/${attr(pl.band)}" alt="" aria-hidden="true">
+    <img class="dc-print night" src="/assets/img/${attr(pl.night)}" alt="${attr(pl.alt)}" loading="lazy" decoding="async">
+    <img class="dc-print day" src="/assets/img/${attr(pl.day)}" alt="" aria-hidden="true" loading="lazy" decoding="async">
+    <div class="sec-id dc-lockup">
 ${mark}      <div class="sec-num">${String(i + 1).padStart(2, '0')} · ${attr(rest.join(' · ') || p.name)}</div>
       <h2 class="sec-title">${attr(p.name)}</h2>
       <div class="sec-role">${attr(p.role)}</div>
     </div>
+    <div class="dc-quote"><p>${pl.quote}</p></div>
+  </div>
+  <div class="sec-sub dc-words">${sub(attr(p.body))}</div>
+` : '';
+    const grid = (isImage || isBackdrop || pl) ? '' : `  <div class="ex-grid">
+${exampleCards(p, artworks, prints)}
+  </div>
+  `;
+    return `<!-- ── PROJECT · ${p.name.toUpperCase()} ── -->
+<section id="${attr(p.id)}" class="${side} proj-sec${isBackdrop ? ' proj-backdrop' : ''}${pl ? ' proj-plate' : ''}" style="--proj:${p.accent}${place}">
+${art}  <div class="model-rail" data-section="${attr(p.id)}">
+    <span class="rail-tick top">· · · ${attr(abbr)} ↑</span>
+    <span class="rail-tick bot">· · · ${attr(abbr)} ↓</span>
+  </div>
+${pl ? plate : `  <div class="sec-head${isImage ? ' sec-head-img' : ''}">
+    <div class="sec-id">
+${mark}      <div class="sec-num">${String(i + 1).padStart(2, '0')} · ${attr(rest.join(' · ') || p.name)}</div>
+      <h2 class="sec-title">${attr(p.name)}</h2>
+      <div class="sec-role">${attr(p.role)}</div>
+${isBackdrop ? bar('      ') : ''}    </div>
     <div class="sec-sub">${sub(attr(p.body))}</div>${shot}
   </div>
-  <div class="proj-bar">
-    <div class="proj-meta">${meta}</div>
-    <span class="proj-status">${attr(sub(p.status))}</span>
-  </div>
-${grid}  <a href="${attr(p.href)}" class="btn primary proj-go"${rel}>${attr(p.cta)} &rarr;</a>
+`}${isBackdrop ? '' : bar('  ')}${grid}  <a href="${attr(p.href)}" class="btn primary proj-go"${rel}>${attr(p.cta)} &rarr;</a>
 </section>`;
   }).join('\n\n');
 }
@@ -1095,14 +1129,18 @@ function checkProjects(projects, artworks, prints) {
     /* Three examples, each resolvable — except 'image', which shows one
        picture in place of the grid rather than three drawn/photographed ones. */
     const ex = p.examples || [];
-    const wantEx = p.source === 'image' ? 1 : p.source === 'build' ? 0 : 3;
+    /* A backdrop shows no examples (it may keep some, unshown, for going back). */
+    const wantEx = p.source === 'image' ? 1 : p.source === 'build' ? 0 : p.source === 'backdrop' ? ex.length : 3;
     if (ex.length !== wantEx) problems.push(`${at}: needs exactly ${wantEx} example${wantEx === 1 ? '' : 's'}, has ${ex.length}`);
     if (p.source === 'build' && !(p.build && p.build.file && fs.existsSync(path.join(ROOT, '/assets/models', p.build.file)))) {
       problems.push(`${at}: a build needs "build.file", a file in /assets/models`);
     }
-    if (!['models', 'domes', 'artworks', 'prints', 'image', 'build'].includes(p.source)) {
-      problems.push(`${at}: source must be "models", "domes", "artworks", "prints", "image" or "build"`);
-    } else ex.forEach((e, n) => {
+    if (p.source === 'backdrop' && !(p.backdrop && p.backdrop.img && p.backdrop.alt && fs.existsSync(path.join(ROOT, '/assets/img', p.backdrop.img)))) {
+      problems.push(`${at}: a backdrop needs "backdrop.img" (a file in /assets/img) and "backdrop.alt"`);
+    }
+    if (!['models', 'domes', 'artworks', 'prints', 'image', 'build', 'backdrop'].includes(p.source)) {
+      problems.push(`${at}: source must be "models", "domes", "artworks", "prints", "image", "build" or "backdrop"`);
+    } else if (p.source !== 'backdrop') ex.forEach((e, n) => {
       const where = `${at} example ${n + 1}`;
       if (p.source === 'models') {
         if (!e.file) problems.push(`${where}: missing "file"`);
