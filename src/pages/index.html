@@ -8,50 +8,16 @@
 {{> header }}
 
 <!-- ── HERO ──
-     No bar at first: the big mark (the owl and the studio's name) stands at
+     No bar at first: the big mark (the studio's logo) stands at
      the top, the hero scene in the middle. Scrolling carries the mark up into
      the top bar's brand, and the bar comes in as it arrives
      (assets/js/hero-intro.js). -->
 <div class="hero hero-centred">
 
   <div class="hero-mark" id="hero-mark">
-    <!-- The owl's texture: its own colour (gold by night, purple by day) mottled by a
-         fractal noise, brighter and darker in turn, like beaten metal. -->
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-      <filter id="owl-texture" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
-        <!-- Brush strokes: noise stretched along one way, lighter and darker paint in turn. -->
-        <feTurbulence type="fractalNoise" baseFrequency="0.05 0.55" numOctaves="3" seed="4" result="strokes"/>
-        <feColorMatrix in="strokes" type="matrix" values="0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 0 1" result="grain"/>
-        <!-- The edges a little ragged, as paint leaves them. -->
-        <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="9" result="edge"/>
-        <feDisplacementMap in="SourceGraphic" in2="edge" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="ragged"/>
-        <feComposite in="ragged" in2="grain" operator="arithmetic" k1="1.25" k2="0.35" k3="0" k4="0"/>
-      </filter>
-    </svg>
-    <!-- The owl beside the name, its edges inked like the handwriting's. -->
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-      <filter id="owl-ink" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="3" result="fibre"/>
-        <feDisplacementMap in="SourceGraphic" in2="fibre" scale="0.9" xChannelSelector="R" yChannelSelector="G" result="rough"/>
-        <feGaussianBlur in="rough" stdDeviation="0.35" result="soft"/>
-        <feComponentTransfer in="soft"><feFuncA type="table" tableValues="0 0 0.15 1 1"/></feComponentTransfer>
-      </filter>
-    </svg>
-    {{> owl cls="hero-mark-owl" }}
-    <h1 class="hero-mark-name"><span class="hm-name hm-hand"><span class="sr-only">Soboof</span><svg class="hm-hand-svg" viewBox="290 370 1860 920" aria-hidden="true" focusable="false">
-      <!-- The handwritten name (assets/img/soboof-handwriting.jpg, black ink on white):
-           the paper drops out and the ink takes the text colour, so it follows day and night. -->
-      <filter id="hm-ink" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-        <!-- The ink is 1.15 less 1.4 of the red, times the pixel's own alpha: without
-             the alpha, an empty pixel (red 0) came out solid ink, and Safari leaves a
-             sliver of them along the image's edge, drawn as two gold lines on a phone. -->
-        <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.4 0 0 1.15 0" result="thin"/>
-            <feMorphology in="thin" operator="dilate" radius="6" result="ink"/>
-        <feFlood flood-color="currentColor"/>
-        <feComposite in2="ink" operator="in"/>
-      </filter>
-      <image href="/assets/img/soboof-handwriting.jpg" x="0" y="0" width="2160" height="1620" filter="url(#hm-ink)"/>
-    </svg></span></h1>
+    <!-- The studio's logo, the brush mark and the name in one stroke (assets/brand/soboof.svg),
+         drawn in the text colour so it follows day and night. -->
+    <h1 class="hero-mark-name"><span class="hm-name hm-hand"><span class="sr-only">Soboof</span><svg class="hm-hand-svg hm-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2285.84 967.68" fill="currentColor" aria-hidden="true" focusable="false"><use href="/assets/brand/soboof.svg#logo"/></svg></span></h1>
   </div>
 
   <div class="model-rail" data-section="hero">

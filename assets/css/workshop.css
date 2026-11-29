@@ -167,7 +167,7 @@ body.day .nav-link.pe:hover{background:rgba(30,122,69,.08)}
 .hero-tag::before{content:'';width:24px;height:1px;background:rgba(var(--accent-night-rgb),.5)}
 .hero-headline{display:flex;align-items:flex-start;gap:22px;margin-bottom:6px}
 .hero-logo-bg{flex:0 0 auto;width:clamp(64px,7vw,96px);height:auto;filter:drop-shadow(0 4px 24px rgba(var(--accent-night-rgb),.32))}
-.hero-logo-bg path,.hero-logo-bg circle{fill:var(--accent);stroke:var(--accent)}
+.hero-logo-bg{color:var(--accent)}
 .hero h1{
   font-family:var(--ff-h);font-weight:800;
   font-size:clamp(38px,5.2vw,72px);line-height:.92;letter-spacing:-.015em;
@@ -523,3 +523,6 @@ body.day .choice-row input[type=radio]:checked + label{border-color:var(--accent
 
 /* Phone (2026-11-29): the day/night button 44px a side, as on the homepage. */
 @media(max-width:980px){#theme-toggle{width:44px;height:44px;border-radius:7px}}
+
+/* The logo (2026-11-29): the brush mark and the name, one drawing, in the bar. */
+.brand .brand-mark svg.brand-sig{width:auto;height:46px;margin:-4px 0}

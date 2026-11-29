@@ -1,7 +1,10 @@
-import * as THREE    from 'https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js';
-import { OBJLoader } from 'https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/loaders/OBJLoader.js';
-import { MTLLoader } from 'https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/loaders/MTLLoader.js';
-import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/controls/OrbitControls.js';
+/* The add-ons import "three" by bare name, which a page without an import map cannot resolve.
+   jsDelivr's +esm builds rewrite that to /npm/three@0.165.0/+esm, so THREE comes from the same
+   URL and every module shares one copy of the library. */
+import * as THREE    from 'https://cdn.jsdelivr.net/npm/three@0.165.0/+esm';
+import { OBJLoader } from 'https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/loaders/OBJLoader.js/+esm';
+import { MTLLoader } from 'https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/loaders/MTLLoader.js/+esm';
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/controls/OrbitControls.js/+esm';
 
 const photoWrap = document.querySelector('.gallery-photo-wrap');
 const thumbsEl  = document.getElementById('gallery-thumbs');

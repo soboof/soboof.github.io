@@ -38,6 +38,7 @@ const PROJECTS  = require('./data/projects.js');
 const PAGES     = require('./data/pages.js');
 const BLOCKS    = require('./assets/js/blocks.js');
 const THEME     = require('./assets/js/site-theme.js');
+const BRAND     = require('./brand.js');
 
 /* ── helpers ───────────────────────────────────────────────────────────── */
 
@@ -1435,6 +1436,13 @@ function main() {
   for (const r of REDIRECTS) write(redirectFile(r), redirectPage(r));
   write('_redirects', redirectsFile(REDIRECTS));
   console.log(`  ✓ ${REDIRECTS.length} redirects + _redirects`);
+
+  /* The logo: the sprite, the tab icon and every page's logos, made from the
+     three drawings in assets/brand/ (brand.js), last, so the pages just
+     written get them too. */
+  const logo = BRAND.build(__dirname);
+  console.log(`  ✓ logo v${logo.v}: ${logo.wrote.length ? logo.wrote.join(', ') : 'unchanged'}; ${logo.pages} page(s) brought up to date`);
+  for (const [k, w] of Object.entries(logo.warnings)) w.forEach(x => console.log(`    ! soboof-${k}.svg: ${x}`));
 
   console.log(`\n${ARTWORKS.length} pieces, ${allPrints(PRINTS)} prints, ` +
               `${REDIRECTS.length} redirects built.`);

@@ -157,7 +157,7 @@ body.day .nav-link.pe:hover{background:rgba(30,122,69,.08)}
 .hero-tag::before{content:'';width:24px;height:1px;background:rgba(var(--accent-night-rgb),.5)}
 .hero-headline{display:flex;align-items:flex-start;gap:22px;margin-bottom:6px}
 .hero-logo-bg{flex:0 0 auto;width:clamp(64px,7vw,96px);height:auto;filter:drop-shadow(0 4px 24px rgba(var(--accent-night-rgb),.32))}
-.hero-logo-bg path,.hero-logo-bg circle{fill:var(--accent);stroke:var(--accent)}
+.hero-logo-bg{color:var(--accent)}
 .hero h1{
   font-family:var(--ff-h);font-weight:800;
   font-size:clamp(40px,5.4vw,80px);line-height:.9;letter-spacing:-.015em;

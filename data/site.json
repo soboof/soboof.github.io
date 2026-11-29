@@ -30,7 +30,8 @@
         "c:1napu21": -1,
         "c:8iaeqs": -1,
         "t:asjqi7": -1,
-        "c:hbwd3k": -1
+        "c:hbwd3k": -1,
+        "c:1raow5f": -1
       },
       "text": {
         "t:1pmkwkg": "<span class=\"line2\" style=\"font-size: 44px\">Soboof&nbsp;<span style=\"font-weight: normal;\">Deign studio</span></span>",
@@ -404,7 +405,6 @@
       "motion": "idle",
       "size": 0.75,
       "speed": 1.2,
-      "interact": "look",
       "links": [
         {
           "sel": "#pythagoras-engine > a.btn",
@@ -412,7 +412,8 @@
           "does": "jump"
         }
       ],
-      "view": "side"
+      "view": "side",
+      "interact": "reader"
     },
     "about": {
       "look": "chrome"

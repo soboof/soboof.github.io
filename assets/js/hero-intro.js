@@ -1,8 +1,8 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    THE HERO'S MARK, INTO THE BAR
 
-   At the top of the homepage there is no bar: the big mark (the owl and the
-   studio's name, #hero-mark) stands over the hero scene. Scrolling carries it,
+   At the top of the homepage there is no bar: the big mark (the studio's
+   logo, #hero-mark) stands over the hero scene. Scrolling carries it,
    shrinking, from where it stands to the bar's brand (header .brand), and the
    bar fades in as it lands; scrolling back brings it out again. The mark does
    not scroll away with the page while it travels: it is held where its journey
@@ -14,7 +14,8 @@
 (function () {
   'use strict';
   const mark = document.getElementById('hero-mark');
-  const brand = document.querySelector('header .brand');
+  // It lands on the bar's logo itself (drawn a little past the bar's padding), not the link box round it.
+  const brand = document.querySelector('header .brand-sig') || document.querySelector('header .brand');
   if (!mark || !brand) return;
   const root = document.documentElement;
   const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

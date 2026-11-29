@@ -64,3 +64,6 @@ a.btn.primary:hover{background:transparent; color:var(--accent)}
 .brand .brand-mark svg.brand-logo{width:38px;height:33px}
 .brand-type{font-size:13px}
 .brand-mark{gap:8px}
+
+/* The logo (2026-11-29): the brush mark and the name, one drawing, in the bar. */
+.brand .brand-mark svg.brand-sig{width:auto;height:46px;margin:-4px 0}

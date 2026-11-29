@@ -63,7 +63,8 @@ assets/                       ← served as-is
 │   ├── theme.js              night/day toggle, shared by every page
 │   ├── artwork.js            page builder, shared by all 11 artwork pages
 │   └── artwork-viewer.js     the three.js viewer module
-├── img/                      artwork photography + the logos
+├── brand/                    the logo: three master SVGs, and what brand.js makes from them
+├── img/                      artwork photography + the project logos
 └── models/                   3D geometry
 ```
 
@@ -123,6 +124,7 @@ points at a photo that is not on disk, and it warns when a `metaDesc` falls outs
 | `data/pages.js` | Every page's `<head>` — title, description, canonical, social tags — **edit this** |
 | `src/partials/*.html` | The chrome every page shares — edit once, changes everywhere |
 | `build.js` | The generator |
+| `brand.js` | The logo step of the build: everything logo-shaped, made from `assets/brand/` |
 
 In the `src/pages` files only the regions between `<!-- BUILD:name -->`
 and `<!-- /BUILD:name -->` are rewritten; hand-written copy outside those markers survives a
@@ -481,10 +483,16 @@ journal entries because the journal has no individual post pages yet.
 - The catalogue mirrors the 11 published WooCommerce products on soboof.com as of
   25 July 2026. Copy, dimensions, categories and edition labels came from that catalogue;
   pieces live at `/work/adam/` here where WordPress nests them (`/gallery/statue/…/adam/`).
-- The official Soboof owl mark lives at `assets/img/soboof-logo.svg`. It is also inlined into
-  every page's header, hero and footer, and encoded into the favicon. The inline copies use
-  `fill="currentColor"` so the mark follows the theme — gold at night, purple by day. If the
-  logo ever changes, update the `.svg` and re-inline it; the standalone file is the master.
+- **The logo** is three drawings in `assets/brand/`, the masters: `soboof-logo.svg` (the brush
+  mark and the name in one stroke: the bar and the homepage), `soboof-mark.svg` (the mark alone:
+  page titles, footer, browser tab) and `soboof-name.svg` (the name alone, kept for use
+  elsewhere). The mark's S is the name's first letter, so the two are never set side by side.
+  Every build (`brand.js`) makes the rest from them: the sprite the pages draw from
+  (`assets/brand/soboof.svg`, `<use href="…#logo">` with `fill="currentColor"`, so it follows the
+  theme: gold at night, purple by day), the tab icon (`favicon.svg`), the structured data's
+  `assets/img/soboof-logo.svg`, and each page's logo shape and `?v=` version, the hand-kept
+  `journal/` and `404.html` included. To change the logo, replace a master SVG (or use Studio's
+  Logo tab) and build. `node brand.js` runs that step alone.
 - Night/day theme is remembered in `localStorage` under `soboof.theme`.
 - Fonts load from Google Fonts; three.js loads from cdnjs. Both are external CDNs — the site
   degrades gracefully if they are blocked.
