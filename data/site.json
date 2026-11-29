@@ -64,16 +64,22 @@
     "mirbreak": {
       "kind": "figure",
       "figure": "rose",
-      "look": "chrome",
+      "look": "mirror",
       "interact": "scroll",
       "view": "angle",
-      "size": 1.2,
+      "size": 1.1,
       "hover": "nod",
       "scrollTurn": "section",
       "turns": 1,
       "yaw": 1.95,
       "color": "#ff0000",
-      "motion": "none"
+      "motion": "none",
+      "stand": {
+        "x": 13,
+        "y": 93,
+        "from": "left"
+      },
+      "redFaces": 1
     },
     "death-culture": {
       "kind": "model",
@@ -96,7 +102,8 @@
       "size": 1,
       "interact": "none",
       "speed": 0.6,
-      "hover": "none"
+      "hover": "none",
+      "sizePhone": 0.9
     },
     "contact": {
       "kind": "figure",

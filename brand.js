@@ -266,7 +266,13 @@ function build(repo) {
   const v = version(sprite), fv = version(favicon);
   const viewBoxes = Object.fromEntries(Object.entries(L).map(([k, c]) => [k, c.viewBox]));
   const pages = syncPages(repo, { v, fv, viewBoxes });
-  return { v, fv, viewBoxes, wrote, pages, warnings: Object.fromEntries(Object.entries(L).map(([k, c]) => [k, c.warnings])) };
+  const warnings = Object.fromEntries(Object.entries(L).map(([k, c]) => [k, c.warnings]));
+  /* The phone and search icons (icons.js) are pictures of favicon.svg; their
+     manifest names the favicon version they were made from. */
+  const manifest = path.join(repo, 'site.webmanifest');
+  if (!fs.existsSync(manifest) || !fs.readFileSync(manifest, 'utf8').includes(`v=${fv}`))
+    warnings.mark.push('The phone and search icons were made from an older mark: run  node icons.js  to remake them.');
+  return { v, fv, viewBoxes, wrote, pages, warnings };
 }
 
 /** Every HTML page of the site, the build's and the hand-kept ones (not src/: the build's own sources stay as written). */

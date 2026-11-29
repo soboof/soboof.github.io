@@ -51,8 +51,8 @@ module.exports = [
     dims:   { l: 16, w: 20, h: 18, weight: 2 },
     price:  { regular: '440', sale: '' },
 
-    metaTitle: 'Space Fox — One-of-a-Kind Mirrored Sculpture | Soboof',
-    metaDesc:  'Space Fox by Soboof. One-of-a-kind mirrored sculpture on a 3D-printed geometric body — black mirror with gold constellations. 16×20×18 cm. Leeuwarden, NL.',
+    metaTitle: 'Space Fox: Faceted Black Mirror Fox Sculpture | Soboof',
+    metaDesc:  'Space Fox by Soboof: a one-of-a-kind geometric fox in black mirror with gold constellations, hand-cut Ayeneh-Kari on a 3D-printed polyhedral body. 16×20×18 cm.',
 
     cardDesc: 'Space Fox prowls the void between matter and imagination, its body forged from black mirror, veins of gold tracing constellations across faceted surfaces.',
 
@@ -60,7 +60,7 @@ module.exports = [
 
     schemaDesc: 'One-of-a-kind mirrored sculpture: hand-cut Ayeneh-Kari tiles on a 3D-printed modular body.',
 
-    keywords: ['black mirror fox sculpture', 'geometric fox statue', 'chrome decor', 'Neo Deco sculpture', 'gold and black mirror art', 'statement sculpture', 'Ayeneh-Kari mirror mosaic'],
+    keywords: ['geometric fox sculpture', 'faceted black mirror fox', 'low poly fox sculpture', 'polyhedral sculpture', '3D-printed sculpture', 'Ayeneh-Kari mirror mosaic', 'gold and black mirror art'],
 
     formTags: ['Branching growth', 'Crystallization', 'Lattices', 'Modular repetition'],
     manifestPrimitive: 'MODULAR<br>FORM',
@@ -87,8 +87,8 @@ module.exports = [
     dims:   { l: 16, w: 20, h: 18, weight: 2 },
     price:  { regular: '260', sale: '' },
 
-    metaTitle: 'The Owl Statue — Mirrored Sculpture by Soboof',
-    metaDesc:  'The Owl Statue by Soboof. A one-of-a-kind faceted mirror sculpture that turns stillness into geometry — hand-cut Ayeneh-Kari, 16×20×18 cm. Leeuwarden, NL.',
+    metaTitle: 'The Owl Statue: Faceted Mirror Owl Sculpture | Soboof',
+    metaDesc:  'The Owl Statue by Soboof: a one-of-a-kind owl built from triangular mirror facets, hand-cut Ayeneh-Kari on a 3D-printed geometric body. 16×20×18 cm, Leeuwarden.',
 
     cardDesc: 'Perches in quiet vigilance, a guardian of thresholds between knowledge and mystery. Its body, sculpted from faceted mirror, watches without moving.',
 
@@ -96,7 +96,7 @@ module.exports = [
 
     schemaDesc: 'One-of-a-kind mirrored owl sculpture: hand-cut Ayeneh-Kari tiles on a 3D-printed modular body.',
 
-    keywords: ['mirrored owl sculpture', 'geometric owl statue', 'chrome decor', 'silver owl decor', 'sculptural mirror art', 'Ayeneh-Kari mirror mosaic', 'statement shelf decor'],
+    keywords: ['geometric owl sculpture', 'faceted mirror owl', 'low poly owl sculpture', 'polyhedral sculpture', '3D-printed sculpture', 'Ayeneh-Kari mirror mosaic', 'mirrored owl statue'],
 
     formTags: ['Faceting', 'Radial symmetry', 'Lattices', 'Modular repetition'],
     manifestPrimitive: 'FACETED<br>MASS',
@@ -123,8 +123,8 @@ module.exports = [
     dims:   { l: 22, w: 22, h: 18, weight: 2 },
     price:  { regular: '280', sale: '180' },
 
-    metaTitle: 'Simorgh (Phoenix) — Mirrored Sculpture | Soboof',
-    metaDesc:  'Simorgh (Phoenix) by Soboof. The benevolent bird of Persian myth rebuilt as faceted Ayeneh-Kari mirrorwork on a 3D-printed body. 22×22×18 cm. Leeuwarden, NL.',
+    metaTitle: 'Simorgh (Phoenix): Persian Mirror Bird Sculpture | Soboof',
+    metaDesc:  'Simorgh by Soboof: the benevolent bird of Persian myth rebuilt in faceted Ayeneh-Kari mirror mosaic on a 3D-printed geometric body. 1st edition, 22×22×18 cm.',
 
     cardDesc: 'A benevolent bird in Persian mythology and literature. It bears similarities with mythological birds from different origins, such as the phoenix.',
 
@@ -132,7 +132,7 @@ module.exports = [
 
     schemaDesc: 'Mirrored phoenix sculpture: hand-cut Ayeneh-Kari tiles on a 3D-printed symmetrical body.',
 
-    keywords: ['Simorgh sculpture', 'Persian phoenix art', 'mirrored bird sculpture', 'Iranian mirror mosaic', 'chrome decor', 'Ayeneh-Kari mirror art', 'Persian mythology art'],
+    keywords: ['Simorgh sculpture', 'Persian phoenix sculpture', 'geometric bird sculpture', 'Ayeneh-Kari mirror mosaic', 'Persian mirror mosaic art', 'faceted mirror sculpture', '3D-printed sculpture'],
 
     formTags: ['Bilateral symmetry', 'Crystallization', 'Feathered facets', 'Modular repetition'],
     manifestPrimitive: 'WINGED<br>FORM',
@@ -159,8 +159,8 @@ module.exports = [
     dims:   { l: 16, w: 20, h: 18, weight: 2 },
     price:  { regular: '450', sale: '' },
 
-    metaTitle: 'Abstract Space Vogel — Mirrored Sculpture | Soboof',
-    metaDesc:  'Abstract Space Vogel by Soboof. A faceted black crystalline bird rising from a mirrored pedestal — one-of-a-kind Ayeneh-Kari, 16×20×18 cm. Leeuwarden, NL.',
+    metaTitle: 'Abstract Space Vogel: Faceted Mirror Bird | Soboof',
+    metaDesc:  'Abstract Space Vogel by Soboof: a black crystalline bird of faceted geometry rising from a mirrored pedestal. One of a kind, Ayeneh-Kari mirror mosaic, 16×20×18 cm.',
 
     cardDesc: 'A sculptural exploration of geometry, reflection, and transformation. Rising from a mirrored pedestal, its faceted black crystalline body breaks light into shards.',
 
@@ -168,7 +168,7 @@ module.exports = [
 
     schemaDesc: 'One-of-a-kind mirrored bird sculpture on a reflective pedestal, hand-tiled in Ayeneh-Kari.',
 
-    keywords: ['abstract bird sculpture', 'geometric mirror bird', 'chrome decor', 'Neo Deco sculpture', 'sculptural object', 'Ayeneh-Kari mirror mosaic', 'modern art Leeuwarden'],
+    keywords: ['abstract geometric bird sculpture', 'faceted black mirror bird', 'crystalline sculpture', 'polyhedral sculpture', 'low poly bird sculpture', 'Ayeneh-Kari mirror mosaic', 'geometric abstraction'],
 
     formTags: ['Crystallization', 'Faceting', 'Reflection doubling', 'Modular repetition'],
     manifestPrimitive: 'CRYSTAL<br>FORM',
@@ -195,8 +195,8 @@ module.exports = [
     dims:   { l: 20, w: 17, h: 15, weight: 2 },
     price:  { regular: '', sale: '' },
 
-    metaTitle: 'Geometrical Mouse — Mirrored Home Decor | Soboof',
-    metaDesc:  'Geometrical Mouse by Soboof. Generative geometry and mirrored polygons turn the animal into modular home decor. 3rd edition, 20×17×15 cm. Leeuwarden, NL.',
+    metaTitle: 'Geometrical Mouse: Low Poly Mirror Mouse Sculpture | Soboof',
+    metaDesc:  'Geometrical Mouse by Soboof: the animal rebuilt as a low poly form of mirrored triangles on a 3D-printed body, in Ayeneh-Kari mosaic. 3rd edition, 20×17×15 cm.',
 
     cardDesc: 'The geometrical mouse home decor series transforms the familiar animal form into a work of abstract geometry and generative design — small, sharp, and mirror-faceted.',
 
@@ -204,7 +204,7 @@ module.exports = [
 
     schemaDesc: 'Mirrored geometric mouse sculpture for the home: hand-cut Ayeneh-Kari on a 3D-printed body.',
 
-    keywords: ['geometric mouse sculpture', 'mirrored animal statue', 'chrome decor', 'playful sculptural decor', 'mirror mosaic art', 'Ayeneh-Kari', 'gift for art lovers'],
+    keywords: ['geometric mouse sculpture', 'low poly mouse', 'faceted mirror animal', 'polyhedral sculpture', '3D-printed sculpture', 'Ayeneh-Kari mirror mosaic', 'generative geometry art'],
 
     formTags: ['Modular repetition', 'Bilateral symmetry', 'Parametric geometry', 'Lattices'],
     manifestPrimitive: 'MODULAR<br>FORM',
@@ -231,8 +231,8 @@ module.exports = [
     dims:   { l: 16, w: 16, h: 18, weight: 2 },
     price:  { regular: '120', sale: '65' },
 
-    metaTitle: 'Geometrical Cat — Mirrored Home Decor | Soboof',
-    metaDesc:  'Geometrical Cat by Soboof. The feline form rebuilt from clean lines, mirrored polygons and modular symmetry. 3rd edition, 16×16×18 cm. Leeuwarden, NL.',
+    metaTitle: 'Geometrical Cat: Low Poly Mirror Cat Sculpture | Soboof',
+    metaDesc:  'Geometrical Cat by Soboof: the feline form redrawn in mirrored polygons and modular symmetry on a 3D-printed body, in Ayeneh-Kari mosaic. 3rd edition, 16×16×18 cm.',
 
     cardDesc: 'The geometrical cat statue home decor series transforms the familiar feline form into a work of abstract geometry and generative design — a quieter sibling to the mouse.',
 
@@ -240,7 +240,7 @@ module.exports = [
 
     schemaDesc: 'Mirrored geometric cat sculpture for the home: hand-cut Ayeneh-Kari on a 3D-printed body.',
 
-    keywords: ['geometric cat sculpture', 'mirrored cat statue', 'chrome cat decor', 'gift for cat lovers', 'sculptural mirror art', 'Ayeneh-Kari mirror mosaic', 'modern cat art'],
+    keywords: ['geometric cat sculpture', 'low poly cat sculpture', 'faceted mirror cat', 'polyhedral sculpture', '3D-printed sculpture', 'Ayeneh-Kari mirror mosaic', 'mirrored cat statue'],
 
     formTags: ['Modular repetition', 'Bilateral symmetry', 'Parametric geometry', 'Faceting'],
     manifestPrimitive: 'MODULAR<br>FORM',
@@ -267,8 +267,8 @@ module.exports = [
     dims:   { l: 16, w: 20, h: 18, weight: 2 },
     price:  { regular: '550', sale: '' },
 
-    metaTitle: 'Abstract Space Fox II — Mirrored Sculpture | Soboof',
-    metaDesc:  'Abstract Space Fox II by Soboof. A faceted black crystalline fox rising from a mirrored pedestal — one-of-a-kind Ayeneh-Kari, 16×20×18 cm. Leeuwarden, NL.',
+    metaTitle: 'Abstract Space Fox II: Black Crystal Fox Sculpture | Soboof',
+    metaDesc:  'Abstract Space Fox II by Soboof: a faceted black crystalline fox rising from a mirrored pedestal, geometry collapsing into instinct. One of a kind, 16×20×18 cm.',
 
     cardDesc: 'A second take on the Space Fox study: faceted black crystalline body rising from a mirrored pedestal, geometry collapsing into instinct.',
 
@@ -276,7 +276,7 @@ module.exports = [
 
     schemaDesc: 'One-of-a-kind mirrored fox sculpture on a reflective pedestal, hand-tiled in Ayeneh-Kari.',
 
-    keywords: ['black crystal fox sculpture', 'abstract fox statue', 'dark chrome decor', 'Neo Deco sculpture', 'faceted mirror art', 'Ayeneh-Kari mirror mosaic', 'statement sculpture'],
+    keywords: ['black crystal fox sculpture', 'abstract geometric fox', 'faceted black mirror sculpture', 'polyhedral sculpture', 'low poly fox sculpture', 'Ayeneh-Kari mirror mosaic', 'geometric abstraction'],
 
     formTags: ['Crystallization', 'Faceting', 'Reflection doubling', 'Modular repetition'],
     manifestPrimitive: 'CRYSTAL<br>FORM',
@@ -303,8 +303,8 @@ module.exports = [
     dims:   { l: 16, w: 18, h: 18, weight: 2 },
     price:  { regular: '180', sale: '' },
 
-    metaTitle: 'Dear Mr. Fox — Geometric Mirrored Sculpture | Soboof',
-    metaDesc:  'Dear Mr. Fox by Soboof. A mirrored fox caught between curiosity and caution, hand-tiled in Persian Ayeneh-Kari mirrorwork. 16×18×18 cm. Leeuwarden, NL.',
+    metaTitle: 'Dear Mr. Fox: Low Poly Mirror Fox Sculpture | Soboof',
+    metaDesc:  'Dear Mr. Fox by Soboof: a geometric fox of mirrored triangles, caught between curiosity and caution. Hand-cut Ayeneh-Kari on a 3D-printed body, 16×18×18 cm.',
 
     cardDesc: 'A mirrored fox caught between curiosity and caution. Its angular body, born of generative geometry, refuses to settle into a single read.',
 
@@ -312,7 +312,7 @@ module.exports = [
 
     schemaDesc: 'Mirrored geometric fox sculpture: hand-cut Ayeneh-Kari tiles on a 3D-printed modular body.',
 
-    keywords: ['geometric fox sculpture', 'mirrored fox statue', 'chrome decor', 'low poly fox art', 'sculptural mirror art', 'Ayeneh-Kari mirror mosaic', 'fox gift'],
+    keywords: ['low poly fox sculpture', 'geometric fox sculpture', 'faceted mirror fox', 'polyhedral sculpture', '3D-printed sculpture', 'Ayeneh-Kari mirror mosaic', 'generative geometry art'],
 
     formTags: ['Branching growth', 'Faceting', 'Pop-break shards', 'Modular repetition'],
     manifestPrimitive: 'MODULAR<br>FORM',
@@ -339,8 +339,8 @@ module.exports = [
     dims:   { l: 16, w: 20, h: 18, weight: 2 },
     price:  { regular: '210', sale: '120' },
 
-    metaTitle: 'Abstract Table Lamp — Sculptural Mirror Light | Soboof',
-    metaDesc:  'Abstract table lamp by Soboof. A mirrored sculpture that doubles as ambient lighting — a statement piece even when switched off. 16×20×18 cm. Leeuwarden, NL.',
+    metaTitle: 'Abstract Table Lamp: Geometric Mirror Lamp | Soboof',
+    metaDesc:  'Abstract Table Lamp by Soboof: a faceted mirror sculpture with the bulb hidden inside its geometry, so the sculpture lights the room. 1st edition, 16×20×18 cm.',
 
     cardDesc: 'Transform your space with the abstract table lamp — where sculptural design meets functional lighting. Inspired by modern art; the bulb hides inside the geometry.',
 
@@ -348,7 +348,7 @@ module.exports = [
 
     schemaDesc: 'Sculptural mirrored table lamp: hand-cut Ayeneh-Kari tiles over a 3D-printed body with concealed bulb.',
 
-    keywords: ['sculptural table lamp', 'mirror table lamp', 'chrome lamp', 'statement lighting', 'Neo Deco lamp', 'geometric lamp', 'Ayeneh-Kari mirror mosaic'],
+    keywords: ['geometric table lamp', 'faceted mirror lamp', 'sculptural table lamp', 'polyhedral lamp', '3D-printed lamp', 'Ayeneh-Kari mirror mosaic', 'low poly lamp'],
 
     formTags: ['Radial symmetry', 'Crystallization', 'Light diffusion', 'Modular repetition'],
     manifestPrimitive: 'FUNCTIONAL<br>FORM',
@@ -375,8 +375,8 @@ module.exports = [
     dims:   { l: 16, w: 20, h: 18, weight: 2 },
     price:  { regular: '160', sale: '99' },
 
-    metaTitle: 'Bird of Dawn — Mirrored Sculpture by Soboof',
-    metaDesc:  'Bird of Dawn by Soboof. A faceted mirror bird holding the last of darkness and the first of daylight in suspended equilibrium. 16×20×18 cm. Leeuwarden, NL.',
+    metaTitle: 'Bird of Dawn: Faceted Mirror Bird Sculpture | Soboof',
+    metaDesc:  'Bird of Dawn by Soboof: a geometric bird of triangular mirror facets, holding the last of night and the first daylight. Ayeneh-Kari, 2nd edition, 16×20×18 cm.',
 
     cardDesc: 'A quiet sentinel at the edge of night, Bird of Dawn perches in stillness — its faceted body a mosaic of dawnlight before any sun has risen.',
 
@@ -384,7 +384,7 @@ module.exports = [
 
     schemaDesc: 'Mirrored bird sculpture: hand-cut Ayeneh-Kari tiles on a 3D-printed modular body.',
 
-    keywords: ['mirrored bird sculpture', 'geometric bird statue', 'chrome decor', 'silver bird decor', 'sculptural mirror art', 'Ayeneh-Kari mirror mosaic', 'statement shelf decor'],
+    keywords: ['geometric bird sculpture', 'faceted mirror bird', 'low poly bird sculpture', 'polyhedral sculpture', '3D-printed sculpture', 'Ayeneh-Kari mirror mosaic', 'mirrored bird statue'],
 
     formTags: ['Bilateral symmetry', 'Faceting', 'Crystallization', 'Modular repetition'],
     manifestPrimitive: 'WINGED<br>FORM',
@@ -411,8 +411,8 @@ module.exports = [
     dims:   { l: 16, w: 18, h: 16, weight: 2 },
     price:  { regular: '80', sale: '45' },
 
-    metaTitle: 'Adam — The First Mirrored Statue | Soboof',
-    metaDesc:  'Adam by Soboof. The studio’s first statue: mirrored modular fragments treating the first human as a structural hypothesis. 16×18×16 cm. Leeuwarden, NL.',
+    metaTitle: 'Adam: Modular Mirrored Figure Sculpture | Soboof',
+    metaDesc:  'Adam by Soboof: the studio’s first statue, a human figure assembled from faceted, modular mirror fragments, hand-tiled in Ayeneh-Kari. 1st edition, 16×18×16 cm.',
 
     cardDesc: 'The first statue of the studio — mirrored modular fragments that treat the first human not as ancestor but as structural hypothesis.',
 
@@ -420,7 +420,7 @@ module.exports = [
 
     schemaDesc: 'Mirrored figurative statue built from modular fragments, hand-tiled in Ayeneh-Kari.',
 
-    keywords: ['mirrored figure sculpture', 'abstract human statue', 'chrome decor', 'modular sculpture', 'sculptural mirror art', 'Ayeneh-Kari mirror mosaic', 'contemporary Dutch art'],
+    keywords: ['modular figure sculpture', 'geometric human sculpture', 'faceted mirror figure', 'polyhedral sculpture', 'abstract figure statue', 'Ayeneh-Kari mirror mosaic', 'contemporary Dutch art'],
 
     formTags: ['Modular repetition', 'Bilateral symmetry', 'Fragmentation', 'Lattices'],
     manifestPrimitive: 'FIGURE<br>FORM',
@@ -447,8 +447,8 @@ module.exports = [
     dims:   { l: 22, w: 14, h: 30, weight: 2 },
     price:  { regular: '', sale: '' },
 
-    metaTitle: 'Mata Hari — Mirrored Sculpture for 150 Years Mata Hari | Soboof',
-    metaDesc:  'Mata Hari by Soboof. A one-of-a-kind mirrored sculpture made for 150 years of Mata Hari, poised on a hand-painted music box. Leeuwarden, NL.',
+    metaTitle: 'Mata Hari 150: Mirror Sculpture and Music Box | Soboof',
+    metaDesc:  'Mata Hari by Soboof: a one-of-a-kind faceted mirror sculpture for 150 years of Mata Hari in Leeuwarden, unfolding like a dancer above a hand-painted music box.',
 
     cardDesc: 'Made for 150 years of Mata Hari: faceted mirror bodies unfolding like a dancer’s arms above a hand-painted music box, a tiny ballerina turning inside.',
 
@@ -456,7 +456,7 @@ module.exports = [
 
     schemaDesc: 'One-of-a-kind mirrored sculpture made for 150 years of Mata Hari: hand-cut Ayeneh-Kari tiles above a hand-painted music box.',
 
-    keywords: ['Mata Hari sculpture', '150 jaar Mata Hari', 'Mata Hari art Leeuwarden', 'Mata Hari 150 years 2026', 'mirror sculpture music box', 'REFRAMED exhibition Leeuwarden', 'chrome decor', 'Ayeneh-Kari mirror mosaic'],
+    keywords: ['Mata Hari sculpture', '150 jaar Mata Hari', 'Mata Hari 150 years 2026', 'Mata Hari art Leeuwarden', 'REFRAMED exhibition Leeuwarden', 'geometric mirror sculpture', 'mirror sculpture music box', 'Ayeneh-Kari mirror mosaic'],
 
     formTags: ['Branching growth', 'Faceting', 'Reflection doubling', 'Modular repetition'],
     manifestPrimitive: 'DANCING<br>FORM',
@@ -484,8 +484,8 @@ module.exports = [
     dims:   { l: 35, w: 15, h: 45, weight: 3 },
     price:  { regular: '', sale: '' },
 
-    metaTitle: 'Gnomon — Mirrored Sundial Sculpture | Soboof',
-    metaDesc:  'Gnomon by Soboof. A one-of-a-kind column of silver and copper mirror that twists upward to hold a bronze sundial. Hand-cut Ayeneh-Kari. Leeuwarden, NL.',
+    metaTitle: 'Gnomon: Geometric Mirror Sundial Sculpture | Soboof',
+    metaDesc:  'Gnomon by Soboof: a one-of-a-kind column of silver and copper mirror facets that twists upward to hold a working bronze sundial. Hand-cut Ayeneh-Kari, 35×15×45 cm.',
 
     cardDesc: 'A column of silver and copper mirror that bends, reaches out an arm and straightens again to hold a bronze sundial up to the light.',
 
@@ -493,7 +493,7 @@ module.exports = [
 
     schemaDesc: 'One-of-a-kind mirrored column sculpture in silver and copper Ayeneh-Kari, topped with a bronze sundial.',
 
-    keywords: ['sundial sculpture', 'mirror sundial', 'sundial art piece', 'copper and silver mirror sculpture', 'chrome decor', 'statement sculpture', 'Ayeneh-Kari mirror mosaic'],
+    keywords: ['sundial sculpture', 'gnomon sundial art', 'geometric mirror column', 'faceted copper and silver mirror', 'mathematical sculpture', 'Ayeneh-Kari mirror mosaic', 'polyhedral sculpture'],
 
     formTags: ['Branching growth', 'Faceting', 'Stacking', 'Modular repetition'],
     manifestPrimitive: 'COLUMN<br>FORM',
@@ -520,8 +520,8 @@ module.exports = [
     dims:   { l: 15, w: 10, h: 11, weight: 0.4 },
     price:  { regular: '', sale: '' },
 
-    metaTitle: 'Origami Fox — Minimal Mirror Fox Sculpture | Soboof',
-    metaDesc:  'Origami Fox by Soboof. A one-of-a-kind minimal fox sculpture folded from a few large mirror planes, two pointed ears and a leaning neck. Leeuwarden, NL.',
+    metaTitle: 'Origami Fox: Minimal Low Poly Mirror Fox | Soboof',
+    metaDesc:  'Origami Fox by Soboof: the fewest planes a fox can be made of, folded from a handful of large silver mirror facets. A one-of-a-kind minimal geometric sculpture.',
 
     cardDesc: 'The fewest planes a fox can be made of: two pointed ears, a folded face and a leaning neck, all in plain silver mirror.',
 
@@ -529,7 +529,7 @@ module.exports = [
 
     schemaDesc: 'One-of-a-kind minimal fox sculpture folded from large plain mirror panels.',
 
-    keywords: ['origami fox sculpture', 'minimalist fox statue', 'geometric fox decor', 'mirror fox sculpture', 'chrome decor', 'low poly fox art', 'statement shelf decor'],
+    keywords: ['origami fox sculpture', 'low poly fox sculpture', 'minimal geometric fox', 'faceted mirror fox', 'polyhedral sculpture', 'paper fold geometry art', 'mirror fox statue'],
 
     formTags: ['Folding', 'Faceting', 'Bilateral symmetry', 'Reflection doubling'],
     manifestPrimitive: 'FOLDED<br>FORM',
@@ -556,8 +556,8 @@ module.exports = [
     dims:   { l: 15, w: 10, h: 11, weight: 0.4 },
     price:  { regular: '', sale: '' },
 
-    metaTitle: 'Labyrinth Fox — Mirror Fox Sculpture with Maze Drawings | Soboof',
-    metaDesc:  'Labyrinth Fox by Soboof. A one-of-a-kind geometric mirror fox whose panels are covered in hand-drawn mazes, spirals and cracks. Leeuwarden, NL.',
+    metaTitle: 'Labyrinth Fox: Mirror Fox with Hand-Drawn Mazes | Soboof',
+    metaDesc:  'Labyrinth Fox by Soboof: a one-of-a-kind geometric mirror fox whose panels carry hand-drawn mazes, spirals and dead ends that run from one face to the next.',
 
     cardDesc: 'A folded mirror fox whose every panel carries a hand-drawn maze: spirals, dead ends and paths that run from one face to the next.',
 
@@ -565,7 +565,7 @@ module.exports = [
 
     schemaDesc: 'One-of-a-kind geometric mirror fox sculpture with hand-drawn maze and spiral lines on every panel.',
 
-    keywords: ['geometric fox sculpture', 'mirror fox statue', 'labyrinth art', 'maze drawing sculpture', 'chrome decor', 'statement sculpture', 'contemporary Dutch art'],
+    keywords: ['labyrinth fox sculpture', 'maze art sculpture', 'geometric fox sculpture', 'faceted mirror fox', 'low poly fox sculpture', 'hand-drawn maze art', 'polyhedral sculpture'],
 
     formTags: ['Folding', 'Line drawing', 'Spirals', 'Reflection doubling'],
     manifestPrimitive: 'MAZE<br>FORM',
@@ -592,8 +592,8 @@ module.exports = [
     dims:   { l: 15, w: 10, h: 11, weight: 0.4 },
     price:  { regular: '', sale: '' },
 
-    metaTitle: 'Ember Fox — Copper Mirror Fox Sculpture | Soboof',
-    metaDesc:  'Ember Fox by Soboof. A one-of-a-kind geometric fox in silver and copper mirror, with a hand-cut mosaic flame of gold and amber glass in its side. Leeuwarden, NL.',
+    metaTitle: 'Ember Fox: Copper and Mirror Geometric Fox | Soboof',
+    metaDesc:  'Ember Fox by Soboof: a one-of-a-kind geometric fox in silver and copper mirror, with a hand-cut mosaic flame of gold and amber glass in its side. Leeuwarden, NL.',
 
     cardDesc: 'A geometric fox in silver and copper mirror, carrying a small flame of gold and amber glass in a mosaic window on its side.',
 
@@ -601,7 +601,7 @@ module.exports = [
 
     schemaDesc: 'One-of-a-kind geometric fox sculpture in silver and copper mirror with a mosaic flame panel.',
 
-    keywords: ['copper fox sculpture', 'geometric fox statue', 'red fox decor', 'mirror mosaic art', 'chrome and copper decor', 'statement sculpture', 'Ayeneh-Kari mirror mosaic'],
+    keywords: ['copper fox sculpture', 'geometric fox sculpture', 'faceted copper mirror fox', 'low poly fox sculpture', 'mirror mosaic art', 'Ayeneh-Kari mirror mosaic', 'polyhedral sculpture'],
 
     formTags: ['Folding', 'Faceting', 'Mosaic inlay', 'Reflection doubling'],
     manifestPrimitive: 'EMBER<br>FORM',

@@ -103,6 +103,31 @@
     return `'${name}',${fall}`;
   }
 
+  /* The colours the stylesheets also use as channels, for their faint tints
+     (rgba(var(--mirror-night-rgb),.09) and the like). A channel is named for
+     night or day, not switched by them, because a rule written for one mode
+     can stand in the other: a tint keeps the colour it was drawn in, and
+     follows that colour when the theme sets it. */
+  const CHANNELS = ['accent', 'bg', 'text', 'mirror', 'red', 'earth', 'green'];
+  const channels = (m, mode) => CHANNELS.filter(k => m[k]).map(k => `--${k}-${mode}-rgb:${rgb(m[k])}`);
+
+  /* What the stylesheets draw on and around the accent: the words on it (dark
+     or white, whichever stands out more), a primary button's hover (the accent
+     a little lighter) and a deep shade of it for words on a light plate. The
+     stylesheets fall back to their own (`var(--on-accent,#15140f)`). */
+  const lum = hex => {
+    const [r, g, b] = [1, 3, 5].map(i => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const INK = '#15140f';
+  const onColor = hex => (contrast(hex, INK) >= contrast(hex, '#ffffff') ? INK : '#ffffff');
+  const accentVars = a => [`--on-accent:${onColor(a)}`, `--accent-hover:${mix(a, '#ffffff', 0.18)}`, `--accent-deep:${mix(a, '#000000', 0.48)}`];
+  /* By day, as the stylesheets have it: kept when only the night accent is set, so the day's does not take the night's. */
+  const DAY_ACCENT_STOCK = ['--on-accent:' + INK, '--accent-hover:#7a5cb3'];
+  /** Drawings in the stock silver, under a selector ('' for the page), in the night mirror's channel. */
+  const MIRROR_SVG = at => `${at}svg [fill="#cfd6dc"]{fill:rgb(var(--mirror-night-rgb))}${at}svg [stroke="#cfd6dc"]{stroke:rgb(var(--mirror-night-rgb))}`;
+
   /** The <style> a theme writes over the page's own stylesheet ('' for none). */
   function themeCss(theme) {
     const t = cleanTheme(theme);
@@ -111,15 +136,22 @@
     const n = t.night || {}, d = t.day || {};
     for (const k of KEYS) if (n[k]) root.push(`--${k}:${n[k]}`);
     for (const k of KEYS) if (d[k]) day.push(`--${k}:${d[k]}`);
-    if (n.accent) root.push(`--accent-night-rgb:${rgb(n.accent)}`);
-    if (d.accent) root.push(`--accent-day-rgb:${rgb(d.accent)}`);
+    root.push(...channels(n, 'night'), ...channels(d, 'day'));
+    /* The day's colours by name as well, for what wears the day palette by night too
+       (words in dark ink over a light photograph, the bar while it stands over one). */
+    for (const k of KEYS) if (d[k]) root.push(`--${k}-day:${d[k]}`);
+    if (n.accent) root.push(...accentVars(n.accent));
+    if (d.accent) day.push(...accentVars(d.accent));
+    else if (n.accent) day.push(...DAY_ACCENT_STOCK);
     /* What the stylesheets mix from the background: its glass and the hero's fade. */
     if (n.bg) { const b = rgb(n.bg); root.push(`--glass:rgba(${b},.86)`, `--hero-fade:rgba(${b},.82)`, `--hero-fade-mid:rgba(${b},.6)`, `--hero-fade-end:rgba(${b},0)`, `--card-inner:rgba(${b},.5)`); }
     if (d.bg) { const b = rgb(d.bg); day.push(`--glass:rgba(${b},.86)`, `--hero-fade:rgba(${b},.86)`, `--hero-fade-mid:rgba(${b},.6)`, `--hero-fade-end:rgba(${b},0)`, `--card-inner:rgba(${b},.5)`); }
     if (t.fonts && t.fonts.heading) root.push(`--ff-h:${fontOf('heading', t.fonts.heading)}`);
     if (t.fonts && t.fonts.body) root.push(`--ff-m:${fontOf('body', t.fonts.body)}`);
-    /* Pictures drawn in the pages in the gold itself follow the accent. */
+    /* Pictures drawn in the pages in the gold itself follow the accent, and in the
+       silver the mirror (by night and by day, as the silver is drawn in both). */
     if (n.accent) extra.push('svg [fill="#e8c547"]{fill:var(--accent)}svg [stroke="#e8c547"]{stroke:var(--accent)}');
+    if (n.mirror) extra.push(MIRROR_SVG(''));
     return (root.length ? `:root{${root.join(';')}}` : '') + (day.length ? `body.day{${day.join(';')}}` : '') + extra.join('');
   }
 
@@ -205,15 +237,15 @@
     for (const [k, t] of Object.entries(c)) {
       const sel = sectionSel(k);
       const n = t.night || {}, d = t.day || {};
-      /* The accent's channels are named for night and day, not switched by them, as on :root. */
-      const ch = [];
-      if (n.accent) ch.push(`--accent-night-rgb:${rgb(n.accent)}`);
-      if (d.accent) ch.push(`--accent-day-rgb:${rgb(d.accent)}`);
+      /* The channels are named for night and day, not switched by them, as on :root. */
+      const ch = [...channels(n, 'night'), ...channels(d, 'day')];
       if (ch.length) out.push(`${sel}{${ch.join(';')}}`);
+      if (n.mirror) out.push(MIRROR_SVG(sel + ' '));
       for (const [m, body] of [[n, 'body:not(.day)'], [d, 'body.day']]) {
         const at = sectionSel(k, body);
         const decl = KEYS.filter(x => m[x]).map(x => `--${x}:${m[x]}`);
         if (!decl.length) continue;
+        if (m.accent) decl.push(...accentVars(m.accent));
         /* Text is inherited as a colour, not as the variable: the section says it again. */
         if (m.text) decl.push('color:var(--text)');
         /* Its background, edge to edge across the window however narrow the section stands. */
@@ -232,9 +264,7 @@
   const colorTags = colors => { const css = sectionCss(colors); return css ? `<style id="sbf-colors">${css}</style>\n` : ''; };
   /** Light or dark, by how bright a colour reads (WCAG's relative luminance). */
   function isLight(hex) {
-    if (!HEX.test(hex || '')) return false;
-    const [r, g, b] = [1, 3, 5].map(i => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.18;
+    return HEX.test(hex || '') && lum(hex) > 0.18;
   }
   /**
    * Everything a section needs to read well on a background: its surfaces

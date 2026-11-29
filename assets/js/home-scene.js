@@ -1,11 +1,16 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   THE HOMEPAGE'S 3D SCENE
+   THE 3D SCENE (the homepage's, and every page with 3D rails)
 
    One model travels down the page: it docks in the rail (.model-rail) of the
    section in view and wears that section's look (STATES). Until 2026-11 this
    was an inline script in src/pages/index.html; it moved here when each
    section's slot became something Studio can set (data/site.json, `slots`,
-   handed to the page by the build as <script id="sbf-site">).
+   handed to the page by the build as <script id="sbf-site">). Since
+   2026-11-29 Mirbreak plays it too, with its own STATES
+   (window.SBF_SCENE_STATES, set in src/pages/mirbreak.html) and its own
+   slots (data/site.json, pages.mirbreak.slots); the homepage's slots stay in
+   the top-level `slots`. The model's colours follow Studio's Theme where it
+   sets them (themeHex).
 
    A section's slot can say what the model becomes there, or leave it as it
    always was. With nothing set the scene is exactly the one before:
@@ -33,16 +38,37 @@
   'use strict';
   if (typeof THREE === 'undefined') return;
 
-  const STATES = [
-    { id:'hero',     color:[0.91,0.77,0.28], wire:0, rotY:0.0028, label:'SHADED · GOLD',   hex:'#e8c547', scale:1.85 },
-    { id:'pythagoras-engine', color:[0.81,0.84,0.86], wire:1, rotY:0.0034, label:'WIRE · MIRROR',  hex:'#cfd6dc', scale:1.30 },
-    { id:'mirbreak',      color:[0.91,0.77,0.28], wire:0, rotY:0.0044, label:'SHADED · GOLD',  hex:'#e8c547', scale:1.10 },
-    { id:'death-culture', color:[0.85,0.28,0.30], wire:1, rotY:0.0062, label:'WIRE · RED',     hex:'#d9484c', scale:1.00 },
-    { id:'superadobe',    color:[0.79,0.54,0.29], wire:0, rotY:0.0069, label:'SHADED · EARTH', hex:'#c98a4b', scale:1.20 },
+  /* The sections the model docks in, in document order, and the look it wears
+     in each. These are the homepage's; another page with 3D rails (Mirbreak)
+     sets its own as window.SBF_SCENE_STATES before loading this file. `v` is
+     the theme colour a look stands for (themeHex below). */
+  const STATES = Array.isArray(window.SBF_SCENE_STATES) && window.SBF_SCENE_STATES.length ? window.SBF_SCENE_STATES : [
+    { id:'hero',     color:[0.91,0.77,0.28], wire:0, rotY:0.0028, label:'SHADED · GOLD',   hex:'#e8c547', scale:1.85, v:'accent' },
+    { id:'pythagoras-engine', color:[0.81,0.84,0.86], wire:1, rotY:0.0034, label:'WIRE · MIRROR',  hex:'#cfd6dc', scale:1.30, v:'mirror' },
+    { id:'mirbreak',      color:[0.91,0.77,0.28], wire:0, rotY:0.0044, label:'SHADED · GOLD',  hex:'#e8c547', scale:1.10, v:'accent' },
+    { id:'death-culture', color:[0.85,0.28,0.30], wire:1, rotY:0.0062, label:'WIRE · RED',     hex:'#d9484c', scale:1.00, v:'red' },
+    { id:'superadobe',    color:[0.79,0.54,0.29], wire:0, rotY:0.0069, label:'SHADED · EARTH', hex:'#c98a4b', scale:1.20, v:'earth' },
     { id:'about',    color:[0.42,0.31,0.64], wire:0, rotY:0.0075, label:'SHADED · PURPLE', hex:'#6b4ea3', scale:1.05 },
-    { id:'more',     color:[0.30,0.69,0.49], wire:1, rotY:0.0100, label:'WIRE · GREEN',    hex:'#4caf7d', scale:1.00 },
+    { id:'more',     color:[0.30,0.69,0.49], wire:1, rotY:0.0100, label:'WIRE · GREEN',    hex:'#4caf7d', scale:1.00, v:'green' },
     { id:'contact',  color:[0.30,0.66,0.85], wire:1, rotY:0.0130, label:'WIRE · CYAN',     hex:'#4ca8d8', scale:1.15 }
   ];
+
+  /* The theme reaches the model (Studio's Theme, and a section's ◐ Colours,
+     assets/js/site-theme.js). A section whose look stands for a theme colour
+     (`v`) wears that colour where the theme or the section sets it, read from
+     the section itself, and its own stock colour where nothing does, so with
+     no theme the scene is exactly as built. The stylesheets' stock values, by
+     night and by day, tell the two apart. */
+  const THEME_STOCK = {
+    accent: ['#e8c547', '#6b4ea3'], mirror: ['#cfd6dc', '#1e7a45'], red: ['#e05c5c', '#9e2b2b'],
+    earth: ['#c98a4b', '#8a5a22'], green: ['#4caf7d', '#4caf7d'],
+  };
+  function themeHex(el, v, isDay) {
+    if (!v || !el || !THEME_STOCK[v]) return null;
+    let c = getComputedStyle(el).getPropertyValue('--' + v).trim().toLowerCase();
+    if (/^#[0-9a-f]{3}$/.test(c)) c = '#' + c.slice(1).split('').map(x => x + x).join('');
+    return /^#[0-9a-f]{6}$/.test(c) && c !== THEME_STOCK[v][isDay ? 1 : 0] ? c : null;
+  }
 
   /** The geometric models a slot can show (assets/models/). */
   const MODELS = {
@@ -116,6 +142,48 @@
       pairs.push({ mesh: o, own: o.material, ink });
     }
     return pairs;
+  }
+
+  /* "Mirror" (2026-11-29): a figure faced as the real Mirbreak pieces are, in
+     silvered glass. A matcap of the room a mirror shows from each way it faces:
+     the white studio wall above (brightest high, greying toward the horizon), a
+     dark band where the edge of the room meets the floor, the grey floor below,
+     and a soft window glint; drawn flat-faceted, so each face of the figure
+     catches one of them, as each tile of a sculpture does. */
+  const mirrorTex = {};
+  /* tone 'black': black glass, as the Space Fox's tiles are: the same room, seen darker,
+     its white glints kept. */
+  function mirrorMatcap(tone) {
+    tone = tone === 'black' || tone === 'white' ? tone : 'silver';
+    if (mirrorTex[tone]) return mirrorTex[tone];
+    const N = 256, cv = document.createElement('canvas');
+    cv.width = cv.height = N;
+    const g = cv.getContext('2d'), img = g.createImageData(N, N);
+    const C = h => new THREE.Color(h);
+    const black = tone === 'black', white = tone === 'white';
+    /* tone 'white': glazed white, as porcelain: the room only as soft greys, no dark horizon. */
+    const wall = white ? [C('#ffffff'), C('#f6f6f6'), C('#eaeaec'), C('#dcdde0')] : black ? [C('#d6d7da'), C('#76787d'), C('#3b3c40'), C('#222326')] : [C('#fbfbfb'), C('#e9e9eb'), C('#d2d3d6'), C('#b6b8bc')];
+    const floor = white ? [C('#c8cace'), C('#d3d5d8'), C('#dedfe2'), C('#e8e9eb')] : black ? [C('#060607'), C('#101012'), C('#1b1b1e'), C('#26262a')] : [C('#2a2b2e'), C('#5d5f64'), C('#8b8d92'), C('#a9abaf')];
+    const tmp = new THREE.Color();
+    for (let py = 0; py < N; py++) for (let px = 0; px < N; px++) {
+      let x = (px + 0.5) / N * 2 - 1, y = 1 - (py + 0.5) / N * 2;
+      const d = x * x + y * y;
+      if (d > 0.999) { const l = Math.sqrt(d / 0.999); x /= l; y /= l; }
+      const z = Math.sqrt(Math.max(0, 1 - x * x - y * y));
+      const rx = 2 * z * x, ry = 2 * z * y;
+      let c;
+      if (ry > -0.06) { const t = Math.min(1, (1 - ry) / 1.06) * 3; const i = Math.min(2, Math.floor(t)); c = tmp.copy(wall[i]).lerp(wall[i + 1], t - i); }
+      else if (ry > -0.2) c = tmp.copy(C(white ? '#bfc1c5' : black ? '#030304' : '#141416'));
+      else { const t = Math.min(1, (-ry - 0.2) / 0.8) * 3; const i = Math.min(2, Math.floor(t)); c = tmp.copy(floor[i]).lerp(floor[i + 1], t - i); }
+      // a soft window glint up to the left
+      const gl = Math.exp(-((rx + 0.45) ** 2 + (ry - 0.55) ** 2) / 0.02) * (black ? 0.8 : white ? 0.25 : 0.5);
+      const r = Math.min(1, c.r + gl), gg = Math.min(1, c.g + gl), b = Math.min(1, c.b + gl);
+      const k = (py * N + px) * 4;
+      img.data[k] = r * 255; img.data[k + 1] = gg * 255; img.data[k + 2] = b * 255; img.data[k + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    mirrorTex[tone] = new THREE.CanvasTexture(cv);
+    return mirrorTex[tone];
   }
 
   function chromeMatcap(hex, day) {
@@ -527,7 +595,7 @@
       return { sectEl, railEl };
     });
     const extra = Array.from(document.querySelectorAll('.sbf-slot[data-sbf-slot]'));
-    ALL = STATES.concat(extra.map(el => ({ id: el.dataset.sbfSlot, color:[0.91,0.77,0.28], wire:0, rotY:0.005, label:'SHADED · GOLD', hex:'#e8c547', scale:1.0 })));
+    ALL = STATES.concat(extra.map(el => ({ id: el.dataset.sbfSlot, color:[0.91,0.77,0.28], wire:0, rotY:0.005, label:'SHADED · GOLD', hex:'#e8c547', scale:1.0, v:'accent' })));
     return own.concat(extra.map(el => ({ sectEl: el.closest('section'), railEl: el })));
   }
   let sections = getSections();
@@ -802,12 +870,15 @@
     let tgt = (isDay && idx===0)
       ? { color:[0.42,0.31,0.64], wire:baseTgt.wire, rotY:baseTgt.rotY, hex:'#6b4ea3', scale:baseTgt.scale, label:'SHADED · PURPLE' }
       : baseTgt;
+    /* Its colour from the theme, where the theme (or the section's own colours) set it. */
+    const th = themeHex(sections[idx] && sections[idx].sectEl, baseTgt.v, isDay);
+    if (th) tgt = { ...tgt, color: hexRGB(th), hex: th, label: tgt.label.replace(/·\s*\S+$/, '· ' + baseTgt.v.toUpperCase()) };
     if (s) {
       const look = s.look || 'auto';
       const color = s.color ? hexRGB(s.color) : tgt.color;
       tgt = {
         color: look === 'clay' ? [0.85, 0.82, 0.78] : color,
-        wire: look === 'wire' ? 1 : (look === 'shaded' || look === 'clay' || look === 'tint' || look === 'own' || look === 'pop' || look === 'chrome') ? 0 : tgt.wire,
+        wire: look === 'wire' ? 1 : (look === 'shaded' || look === 'clay' || look === 'tint' || look === 'own' || look === 'pop' || look === 'chrome' || look === 'mirror') ? 0 : tgt.wire,
         rotY: tgt.rotY * (s.speed == null ? 1 : s.speed),
         hex: s.color || tgt.hex,
         // On a phone (the page's own breakpoint, 980px) the slot's phone size on top.
@@ -815,7 +886,7 @@
         label: s.hidden ? 'EMPTY SLOT' : s.kind === 'figure' ? String((s.figure || 'figure')).replace(/-/g, ' ').toUpperCase() + ' · THEATER' : tgt.label,
       };
     }
-    rim.color.set(isDay ? 0x6b4ea3 : 0xe8c547);
+    rim.color.set(themeHex(document.body, 'accent', isDay) || (isDay ? 0x6b4ea3 : 0xe8c547));
 
     const k = 0.07;
     cur.r     = lerp(cur.r,     tgt.color[0], k);
@@ -836,6 +907,23 @@
 
     let posTarget = railWorldPos(sections[idx].railEl);
     if (!posTarget) posTarget = fallbackPos(idx);
+    /* A slot's `stand` (Mirbreak's rose, 2026-11-29): the model stands in the
+       section's photograph, its foot on a point of it ({ x, y } in % of the picture,
+       the floor beside the fox), and walks in from the screen's edge (`from`) as the
+       picture comes up into the window, settling there once most of it is in view.
+       Where the picture is not drawn over the page (a phone), it keeps its rail. */
+    if (s && s.stand && sections[idx].sectEl) {
+      const pic = sections[idx].sectEl.querySelector(s.stand.sel || '.bd-img');
+      const pr = pic && pic.offsetParent !== null ? pic.getBoundingClientRect() : null;
+      if (pr && pr.width) {
+        const sc = cur.scale * Math.min(1, 0.42 + cam.aspect * 0.8);
+        const foot = toWorld(pr.left + pr.width * (s.stand.x / 100), pr.top + pr.height * (s.stand.y / 100));
+        const come = Math.min(1, Math.max(0, (window.innerHeight - pr.top) / (pr.height * 0.75)));
+        const e = come * come * (3 - 2 * come);
+        const edge = toWorld(s.stand.from === 'right' ? window.innerWidth + 220 : -220, 0).x;
+        posTarget = { x: edge + (foot.x - edge) * e, y: foot.y + 2.3 * sc };
+      }
+    }
     cur.x = lerp(cur.x, posTarget.x, k);
     cur.y = lerp(cur.y, posTarget.y, k);
 
@@ -982,7 +1070,80 @@
            figure's own materials are swapped back for any other look.
            "Chrome" is the same figure, inked the same, in an abstract chrome
            (chromeMatcap): drawn once per colour. */
-        const pop = look === 'pop', chrome = look === 'chrome', inked = pop || chrome;
+        const pop = look === 'pop', chrome = look === 'chrome', mirror = look === 'mirror', inked = pop || chrome;
+        if (mirror && !t.mirrorMat) {
+          t.mirrorMat = new THREE.MeshMatcapMaterial({ matcap: mirrorMatcap(s && s.mirror), flatShading: true, side: THREE.DoubleSide, skinning: true });
+          t.mirrorTone = s && s.mirror;
+          /* Each face's own tint (mtint): silver, or a red mirror tile. */
+          t.mirrorMat.extensions = { derivatives: true };
+          t.mirrorMat.userData.seam = { value: new THREE.Color('#000000') };
+          t.mirrorMat.userData.seamOn = { value: 0 };
+          t.mirrorMat.onBeforeCompile = sh => {
+            sh.uniforms.seam = t.mirrorMat.userData.seam;
+            sh.uniforms.seamOn = t.mirrorMat.userData.seamOn;
+            sh.vertexShader = 'attribute vec3 mtint;\nattribute vec3 bary;\nvarying vec3 vMtint;\nvarying vec3 vBary;\n' +
+              sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vMtint = mtint;\n vBary = bary;');
+            /* A red face is red mirror whatever the glass round it; a seam is a fine line, the same width at any distance. */
+            sh.fragmentShader = 'uniform vec3 seam;\nuniform float seamOn;\nvarying vec3 vMtint;\nvarying vec3 vBary;\n' +
+              sh.fragmentShader.replace('vec3 outgoingLight = diffuseColor.rgb * matcapColor.rgb;',
+                'vec3 outgoingLight = diffuseColor.rgb * matcapColor.rgb;\n float redTile = 1.0 - vMtint.g;\n float lum = dot(matcapColor.rgb, vec3(0.299, 0.587, 0.114));\n outgoingLight = mix(outgoingLight, vec3(1.0, 0.09, 0.1) * (0.45 + 0.85 * lum), redTile);\n float e = min(min(vBary.x, vBary.y), vBary.z);\n float w = fwidth(e) * 1.1;\n outgoingLight = mix(outgoingLight, seam, seamOn * (1.0 - smoothstep(w * 0.4, w * 1.4, e)));');
+          };
+        }
+        if (mirror && t.mirrorTone !== (s && s.mirror)) { t.mirrorTone = s && s.mirror; t.mirrorMat.matcap = mirrorMatcap(t.mirrorTone); t.mirrorMat.needsUpdate = true; }
+        /* Which faces are red, and where the seams are, for the mirror look:
+           - \`redFaces\` (0 to 1): that share of the faces red mirror tiles, picked the same way every time;
+           - \`flower\` (0 to 1): every face above that height of the figure red (Mirbreak's rose: its bloom);
+           - \`seams\` ('#rrggbb'): the edges between the figure's flat faces drawn in that colour, the
+             edges inside a flat face (two triangles in one plane) left out.
+           The faces are split apart (non-indexed) once so each can be its own. */
+        const faceKey = mirror ? JSON.stringify([(s && s.redFaces) || 0, (s && s.flower) || 0, !!(s && s.seams)]) : '';
+        if (mirror && t.faceKey !== faceKey && t.popPairs) {
+          t.faceKey = faceKey;
+          let seed = 7;
+          const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+          const share = (s && s.redFaces) || 0, flower = (s && s.flower) || 0;
+          for (const pp of t.popPairs) {
+            if (pp.mesh.geometry.index) pp.mesh.geometry = pp.mesh.geometry.toNonIndexed();
+            const g = pp.mesh.geometry, P = g.getAttribute('position'), n = P.count;
+            g.computeBoundingBox();
+            const y0 = g.boundingBox.min.y, yH = g.boundingBox.max.y - y0;
+            const tint = new Float32Array(n * 3), bary = new Float32Array(n * 3);
+            // Each triangle's normal, and its edges by their two ends, to find the seams.
+            const vk = i => P.getX(i).toFixed(3) + ',' + P.getY(i).toFixed(3) + ',' + P.getZ(i).toFixed(3);
+            const nrm = [], edges = new Map(), va = new THREE.Vector3(), vb = new THREE.Vector3(), vc = new THREE.Vector3();
+            for (let i = 0; i < n; i += 3) {
+              va.fromBufferAttribute(P, i); vb.fromBufferAttribute(P, i + 1); vc.fromBufferAttribute(P, i + 2);
+              nrm.push(vb.clone().sub(va).cross(vc.clone().sub(va)).normalize());
+              const keys = [vk(i), vk(i + 1), vk(i + 2)];
+              for (let e = 0; e < 3; e++) {
+                const k = [keys[(e + 1) % 3], keys[(e + 2) % 3]].sort().join('|');   // the edge opposite corner e
+                (edges.get(k) || edges.set(k, []).get(k)).push(i / 3);
+              }
+            }
+            for (let i = 0; i < n; i += 3) {
+              const tri = i / 3;
+              const cy = (P.getY(i) + P.getY(i + 1) + P.getY(i + 2)) / 3;
+              const red = (flower > 0 && (cy - y0) / yH > flower) || (share > 0 && rnd() < share);
+              const keys = [vk(i), vk(i + 1), vk(i + 2)];
+              for (let k = 0; k < 3; k++) {
+                tint[(i + k) * 3] = 1; tint[(i + k) * 3 + 1] = red ? 0.09 : 1; tint[(i + k) * 3 + 2] = red ? 0.1 : 1;
+                for (let e = 0; e < 3; e++) bary[(i + k) * 3 + e] = k === e ? 1 : 0;
+              }
+              // An edge inside a flat face (its neighbour in the same plane) is no seam: lift it out of reach.
+              for (let e = 0; e < 3; e++) {
+                const ek = [keys[(e + 1) % 3], keys[(e + 2) % 3]].sort().join('|');
+                const other = (edges.get(ek) || []).find(o => o !== tri);
+                if (other !== undefined && nrm[other].dot(nrm[tri]) > 0.995) for (let k = 0; k < 3; k++) bary[(i + k) * 3 + e] = 1;
+              }
+            }
+            g.setAttribute('mtint', new THREE.BufferAttribute(tint, 3));
+            g.setAttribute('bary', new THREE.BufferAttribute(bary, 3));
+          }
+        }
+        if (mirror) {
+          t.mirrorMat.userData.seam.value.set((s && s.seams) || '#000000');
+          t.mirrorMat.userData.seamOn.value = s && s.seams ? 1 : 0;
+        }
         if (chrome) {
           const day = isDay, key = ((s && s.color) || '#7c3aed') + (day ? '|day' : '');
           if (t.chromeKey !== key) {
@@ -993,7 +1154,7 @@
             t.chromeMat.needsUpdate = true;
           }
         }
-        if (inked && !t.popReady) {
+        if ((inked || mirror) && !t.popReady) {
           t.popReady = true; t.popPairs = [];
           const grad = new THREE.DataTexture(new Uint8Array([22, 22, 22, 255, 72, 72, 72, 255, 165, 165, 165, 255]), 3, 1, THREE.RGBAFormat);
           grad.minFilter = grad.magFilter = THREE.NearestFilter; grad.generateMipmaps = false; grad.needsUpdate = true;
@@ -1002,7 +1163,7 @@
           t.popPairs = inkHulls(t.group, t.inkMat);
         }
         if (t.popPairs) for (const pp of t.popPairs) {
-          const want = pop ? t.popMat : chrome ? t.chromeMat : pp.own;
+          const want = pop ? t.popMat : chrome ? t.chromeMat : mirror ? t.mirrorMat : pp.own;
           if (pp.mesh.material !== want) pp.mesh.material = want;
           pp.ink.visible = inked;
         }

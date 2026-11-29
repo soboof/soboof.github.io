@@ -4,7 +4,6 @@
 function buildProduct() {
   const P = PRODUCT;
 
-  document.getElementById('page-meta-desc').content = P.metaDesc;
   document.getElementById('sys-text').textContent = P.id + ' · ' + P.status;
 
   const bcCat = document.getElementById('bc-cat');

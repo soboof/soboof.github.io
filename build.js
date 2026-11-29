@@ -58,6 +58,12 @@ const attr = s => String(s)
 const photosOf = a => Array.from({ length: a.photos },
   (_, i) => `/assets/img/${a.imgPrefix}-${String(i + 1).padStart(2, '0')}.jpg`);
 
+/** The 1200×630 social preview og.js made for a page or piece, if there is
+ *  one: `index`, `mirbreak`… or `work/<slug>`. Without one, the caller falls
+ *  back to its own photo, so a new piece is still shared with a picture. */
+const ogCard = key => fs.existsSync(path.join(ROOT, 'assets/img/og', `${key}.jpg`)) ? `/assets/img/og/${key}.jpg` : null;
+const OG_SIZE = '\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">';
+
 /* ── where an artwork page lives ───────────────────────────────────────────
    Pieces are served from /work/<slug>/. Every URL the site emits is
    root-relative, so a page can move up or down a directory without a single
@@ -123,7 +129,7 @@ function include(html, depth = 0) {
    What has no source to go into is kept in data/site.json: a page's layout
    (sections moved or hidden, columns), its cards (order, size, hidden), the
    few words or pictures that could not be found once in a source, and the
-   homepage's 3D slots. A page with any of that carries it as JSON and
+   3D slots of a page with 3D rails (the homepage, Mirbreak). A page with any of that carries it as JSON and
    /assets/js/site-edits.js puts it over the page as it loads; a page with
    none carries nothing, exactly as before. */
 const SITE_EDITS = (() => {
@@ -138,8 +144,13 @@ function withSite(html, key) {
     html = html.replace('</head>', THEME.headTags(theme) + '</head>');
     if (theme.night && theme.night.bg) html = html.replace(/(<meta name="theme-color" content=")[^"]*(")/, `$1${theme.night.bg}$2`);
   }
-  const pg = (SITE_EDITS.pages || {})[key];
-  const slots = key === 'index' && SITE_EDITS.slots && Object.keys(SITE_EDITS.slots).length ? SITE_EDITS.slots : null;
+  const own = (SITE_EDITS.pages || {})[key];
+  /* A page's 3D slots: the homepage's are the top-level `slots` (kept there from
+     before other pages had any), every other page's are its own `slots`. */
+  const pageSlots = key === 'index' ? SITE_EDITS.slots : own && own.slots;
+  const slots = pageSlots && typeof pageSlots === 'object' && Object.keys(pageSlots).length ? pageSlots : null;
+  let pg = own;
+  if (pg && pg.slots) { pg = { ...pg }; delete pg.slots; if (!Object.keys(pg).length) pg = null; }
   if (!pg && !slots) return html;
   /* A section's own colours (Studio's ◐ Colours chip): in the <head>, after the theme, so they show as the page loads. */
   if (pg && pg.colors) {
@@ -162,12 +173,14 @@ function withSite(html, key) {
 /** Wrap one page's body in the chrome and fill its metadata. */
 function renderPage(slug, page, body) {
   const nav = ['MIRBREAK', 'PRINTING_LAB', 'WORKSHOP'];
+  const card = ogCard(slug);
   const tokens = {
     TITLE: page.title, DESC: page.desc, CANONICAL: page.canonical,
-    OG_IMAGE: page.ogImage, OG_ALT: page.ogAlt, OG_TYPE: page.ogType, CSS: page.css,
+    OG_IMAGE: card ? SITE + card : page.ogImage, OG_ALT: card && page.ogCardAlt ? page.ogCardAlt : page.ogAlt,
+    OG_TYPE: page.ogType, CSS: page.css,
     JSONLD: page.jsonld || '', SYS: page.sys,
     CTA_HREF: page.ctaHref, CTA_TEXT: page.ctaText,
-    EXTRA_OG: (page.extraOg || []).map(t => '\n' + t).join(''),
+    EXTRA_OG: (card ? OG_SIZE : '') + (page.extraOg || []).map(t => '\n' + t).join(''),
   };
   for (const n of nav) tokens[`CUR_${n}`] = page.current === n ? ' current' : '';
 
@@ -350,13 +363,14 @@ function jsonLd(a) {
       description: a.schemaDesc,
       keywords: keywordsOf(a).join(', '),
       url,
-      image: photosOf(a).slice(0, 3).map(p => `${SITE}${p}`),
+      image: [ogCard(`work/${a.slug}`), ...photosOf(a).slice(0, 3)].filter(Boolean).map(p => `${SITE}${p}`),
+      isPartOf: { '@id': `${SITE}/mirbreak/#series` },
       creator: {
         '@type': 'Person',
         name: 'Soby Farahat',
         alternateName: 'Soboof',
         jobTitle: 'Artist and designer',
-        url: `${SITE}/about.html`,
+        url: `${SITE}/about/`,
         email: EMAIL,
         address: {
           '@type': 'PostalAddress',
@@ -383,7 +397,7 @@ function jsonLd(a) {
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Soboof',  item: `${SITE}/` },
-        { '@type': 'ListItem', position: 2, name: 'Gallery', item: `${SITE}/gallery.html` },
+        { '@type': 'ListItem', position: 2, name: 'Mirbreak', item: `${SITE}/mirbreak/` },
         { '@type': 'ListItem', position: 3, name: a.name,    item: url },
       ],
     },
@@ -409,8 +423,9 @@ function artworkPage(template, a, all) {
     .replace(/\{\{META_TITLE\}\}/g,  attr(a.metaTitle))
     .replace(/\{\{META_DESC\}\}/g,   attr(a.metaDesc))
     .replace(/\{\{CANONICAL\}\}/g,   `${SITE}/${artworkUrl(a)}`)
-    .replace(/\{\{OG_IMAGE\}\}/g,    `${SITE}${photosOf(a)[0]}`)
-    .replace(/\{\{OG_IMAGE_ALT\}\}/g, attr(altOf(a)))
+    .replace(/\{\{OG_IMAGE\}\}/g,    `${SITE}${ogCard(`work/${a.slug}`) || photosOf(a)[0]}`)
+    .replace(/\{\{OG_IMAGE_ALT\}\}/g, attr(ogCard(`work/${a.slug}`) ? `${altOf(a)}, with its name and the Soboof logo` : altOf(a)))
+    .replace(/\{\{OG_IMAGE_SIZE\}\}/g, ogCard(`work/${a.slug}`) ? OG_SIZE : '')
     .replace(/\{\{KEYWORDS\}\}/g,    attr(keywordsOf(a).join(', ')))
     .replace(/\{\{JSONLD\}\}/g,      () => jsonLd(a))
     .replace(/\{\{H1\}\}/g,          attr(a.name))
@@ -896,7 +911,7 @@ function inlineMark(file, cls) {
     software tools have a logotype today; Mirbreak and Death Culture have none
     and are reached from their sections instead. */
 function heroMarks(projects) {
-  const marked = projects.filter(p => p.logo);
+  const marked = projects.filter(p => p.logo && p.external);   // the tools only: Death Culture's skull is a mark, not a tool
   if (!marked.length) return '';
   const links = marked.map(p =>
     `    <a href="${attr(p.href)}" class="hero-tool" style="--proj:${p.accent}"` +
@@ -1073,19 +1088,24 @@ ${mark}      <div class="sec-num">${String(i + 1).padStart(2, '0')} · ${attr(re
 ${exampleCards(p, artworks, prints)}
   </div>
   `;
+    /* The 3D slot: down the section's side, or, for a project with stage:'head'
+       (SuperAdobe), in its heading row between the name and the words, where its
+       picture was (title, model, words; stacked so on a phone). */
+    const inHead = p.stage === 'head';
+    const rail = ind => `${ind}<div class="model-rail" data-section="${attr(p.id)}">
+${ind}  <span class="rail-tick top">· · · ${attr(abbr)} ↑</span>
+${ind}  <span class="rail-tick bot">· · · ${attr(abbr)} ↓</span>
+${ind}</div>
+`;
     return `<!-- ── PROJECT · ${p.name.toUpperCase()} ── -->
-<section id="${attr(p.id)}" class="${side} proj-sec${isBackdrop ? ' proj-backdrop' : ''}${pl ? ' proj-plate' : ''}" style="--proj:${p.accent}${place}">
-${art}  <div class="model-rail" data-section="${attr(p.id)}">
-    <span class="rail-tick top">· · · ${attr(abbr)} ↑</span>
-    <span class="rail-tick bot">· · · ${attr(abbr)} ↓</span>
-  </div>
-${pl ? plate : `  <div class="sec-head${isImage ? ' sec-head-img' : ''}">
+<section id="${attr(p.id)}" class="${side} proj-sec${inHead ? ' proj-stagehead' : ''}${isBackdrop ? ' proj-backdrop' : ''}${pl ? ' proj-plate' : ''}" style="--proj:${p.accent}${place}">
+${art}${inHead ? '' : rail('  ')}${pl ? plate : `  <div class="sec-head${isImage ? ' sec-head-img' : ''}">
     <div class="sec-id">
-${mark}      <div class="sec-num">${String(i + 1).padStart(2, '0')} · ${attr(rest.join(' · ') || p.name)}</div>
+${mark}${isBackdrop ? '      <div class="bd-title">\n' : ''}      <div class="sec-num">${String(i + 1).padStart(2, '0')} · ${attr(rest.join(' · ') || p.name)}</div>
       <h2 class="sec-title">${attr(p.name)}</h2>
-      <div class="sec-role">${attr(p.role)}</div>
-${isBackdrop ? bar('      ') : ''}    </div>
-    <div class="sec-sub">${sub(attr(p.body))}</div>${shot}
+${isBackdrop ? '      </div>\n      <div class="bd-tags">\n' : ''}      <div class="sec-role">${attr(p.role)}</div>
+${isBackdrop ? bar('      ') + '      </div>\n' : ''}    </div>
+${inHead ? rail('    ') : ''}    <div class="sec-sub">${sub(attr(p.body))}</div>${inHead ? '' : shot}
   </div>
 `}${isBackdrop ? '' : bar('  ')}${grid}  <a href="${attr(p.href)}" class="btn primary proj-go"${rel}>${attr(p.cta)} &rarr;</a>
 </section>`;

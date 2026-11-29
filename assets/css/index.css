@@ -1,5 +1,7 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{
+  /* Channels of the theme's colours, for tints (Studio's Theme sets them: assets/js/site-theme.js). */
+  --earth-day-rgb:138,90,34;--earth-night-rgb:201,138,75;--green-night-rgb:76,175,125;--mirror-day-rgb:30,122,69;--mirror-night-rgb:207,214,220;--red-day-rgb:158,43,43;--text-day-rgb:10,9,8;
   --accent-night-rgb:232,197,71;--accent-day-rgb:107,78,163; /* the accent's channels: glows and rules mix from them (Studio's theme sets them) */
   color-scheme:dark;
   --bg:#15140f;--panel:#0e0d0a;--border:#2e2b28;
@@ -110,10 +112,10 @@ header::before{
   border-color:var(--accent);color:var(--accent);background:rgba(var(--accent-night-rgb),.05);
 }
 .nav-link.cta:hover{background:rgba(var(--accent-night-rgb),.13);text-decoration:none}
-.nav-link.pe{border-color:rgba(207,214,220,.3);color:var(--mirror)}
-.nav-link.pe:hover{border-color:var(--mirror);background:rgba(207,214,220,.09);text-decoration:none}
-body.day .nav-link.pe{border-color:rgba(30,122,69,.4)}
-body.day .nav-link.pe:hover{background:rgba(30,122,69,.08)}
+.nav-link.pe{border-color:rgba(var(--mirror-night-rgb),.3);color:var(--mirror)}
+.nav-link.pe:hover{border-color:var(--mirror);background:rgba(var(--mirror-night-rgb),.09);text-decoration:none}
+body.day .nav-link.pe{border-color:rgba(var(--mirror-day-rgb),.4)}
+body.day .nav-link.pe:hover{background:rgba(var(--mirror-day-rgb),.08)}
 /* Tools — the builder and the generator carry their mark only on wide screens.
    The name stays in the DOM for screen readers and in the title attribute for
    the hover tooltip, and the menu shows it again where there is room. */
@@ -166,11 +168,11 @@ body.day .nav-link.pe:hover{background:rgba(30,122,69,.08)}
 }
 
 /* The second tool sits beside the builder, tinted the way its section is. */
-.nav-link.sa{border-color:rgba(201,138,75,.34);color:var(--earth)}
-.nav-link.sa:hover{border-color:var(--earth);background:rgba(201,138,75,.11);text-decoration:none}
+.nav-link.sa{border-color:rgba(var(--earth-night-rgb),.34);color:var(--earth)}
+.nav-link.sa:hover{border-color:var(--earth);background:rgba(var(--earth-night-rgb),.11);text-decoration:none}
 .status-dot{
   width:7px;height:7px;border-radius:50%;background:var(--green);
-  box-shadow:0 0 8px rgba(76,175,125,.7);
+  box-shadow:0 0 8px rgba(var(--green-night-rgb),.7);
   animation:pulse 2s ease-in-out infinite;
 }
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
@@ -266,10 +268,10 @@ body.day .nav-link.pe:hover{background:rgba(30,122,69,.08)}
 }
 .btn:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
 .btn.primary{
-  background:var(--accent);color:#15140f;border-color:var(--accent);
+  background:var(--accent);color:var(--on-accent,#15140f);border-color:var(--accent);
   box-shadow:0 2px 18px rgba(var(--accent-night-rgb),.22);
 }
-.btn.primary:hover{background:#f0d060;color:#15140f}
+.btn.primary:hover{background:var(--accent-hover,#f0d060);color:var(--on-accent,#15140f)}
 
 /* Hero gallery — soboof's own imagery */
 .hero-gallery{
@@ -463,8 +465,8 @@ body.day .sec-mark{opacity:.18}
 .prod-edition{
   position:absolute;right:8px;top:8px;z-index:2;
   font-family:var(--ff-m);font-size:8px;letter-spacing:.18em;text-transform:uppercase;
-  color:rgba(207,214,220,.9);background:rgba(7,5,3,.7);
-  border:1px solid rgba(207,214,220,.3);padding:3px 7px;border-radius:3px;
+  color:rgba(var(--mirror-night-rgb),.9);background:rgba(7,5,3,.7);
+  border:1px solid rgba(var(--mirror-night-rgb),.3);padding:3px 7px;border-radius:3px;
   backdrop-filter:blur(4px);
 }
 .prod-edition.sale{color:#f6b34a;border-color:rgba(246,179,74,.5)}
@@ -587,7 +589,7 @@ body.day .sec-mark{opacity:.18}
 .strip-card .k .live{color:var(--green);display:flex;align-items:center;gap:6px}
 .strip-card .k .live::before{
   content:'';width:6px;height:6px;border-radius:50%;background:var(--green);
-  box-shadow:0 0 6px rgba(76,175,125,.7);
+  box-shadow:0 0 6px rgba(var(--green-night-rgb),.7);
 }
 .strip-card h3{
   font-family:var(--ff-h);font-weight:700;font-size:26px;line-height:1.08;
@@ -1123,15 +1125,15 @@ body.day .hero.hero-centred > .hero-content{border-color:rgba(var(--accent-day-r
 .hero.hero-centred .hero-actions{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:stretch;gap:8px}
 .btn.icon{padding:0;width:44px;min-height:42px;justify-content:center;flex:none}
 .btn.icon svg{width:22px;height:20px;display:block}
-.btn.icon.pe{color:var(--mirror);border-color:rgba(207,214,220,.3)}
-.btn.icon.pe:hover{color:var(--mirror);border-color:var(--mirror);background:rgba(207,214,220,.09)}
-.btn.icon.sa{color:var(--earth);border-color:rgba(201,138,75,.34)}
-.btn.icon.sa:hover{color:var(--earth);border-color:var(--earth);background:rgba(201,138,75,.11)}
+.btn.icon.pe{color:var(--mirror);border-color:rgba(var(--mirror-night-rgb),.3)}
+.btn.icon.pe:hover{color:var(--mirror);border-color:var(--mirror);background:rgba(var(--mirror-night-rgb),.09)}
+.btn.icon.sa{color:var(--earth);border-color:rgba(var(--earth-night-rgb),.34)}
+.btn.icon.sa:hover{color:var(--earth);border-color:var(--earth);background:rgba(var(--earth-night-rgb),.11)}
 @media(max-width:980px){.hero.hero-centred .hero-actions .btn.icon{width:44px}}
-body.day .btn.icon.pe{border-color:rgba(30,122,69,.4)}
-body.day .btn.icon.pe:hover{background:rgba(30,122,69,.08)}
-body.day .btn.icon.sa{border-color:rgba(138,90,34,.4)}
-body.day .btn.icon.sa:hover{background:rgba(138,90,34,.08)}
+body.day .btn.icon.pe{border-color:rgba(var(--mirror-day-rgb),.4)}
+body.day .btn.icon.pe:hover{background:rgba(var(--mirror-day-rgb),.08)}
+body.day .btn.icon.sa{border-color:rgba(var(--earth-day-rgb),.4)}
+body.day .btn.icon.sa:hover{background:rgba(var(--earth-day-rgb),.08)}
 
 /* By day the hero's owl and handwriting are the day accent's purple (they are gold by night). 2026-11-29. */
 body.day .hero-mark-name .hm-hand{color:rgb(var(--accent-day-rgb))}
@@ -1205,7 +1207,7 @@ section.proj-backdrop{
   --fx:calc(50% - var(--art-w) / 2);              /* the photo's left */
   --fy:calc(100% - var(--art-b) - var(--art-h));  /* the photo's top */
   --edge:180px;
-  --text:#0a0908;--muted:#3c3a34;--border:rgba(10,9,8,.22);
+  --text:var(--text-day,#0a0908);--muted:var(--muted-day,#3c3a34);--border:rgba(var(--text-day-rgb),.22);
   max-width:none;margin:0;z-index:auto;color:var(--text);
   padding:150px var(--px) calc(var(--art-h) + var(--art-b));
 }
@@ -1225,15 +1227,22 @@ section.proj-backdrop > .model-rail{right:var(--px);top:var(--edge);bottom:var(-
 .proj-backdrop .bd-front{z-index:3;pointer-events:none}
 /* The words on the picture. */
 section.proj-backdrop > .sec-head{position:static;margin:0}
-.proj-backdrop .sec-id{
+/* The name (and its eyebrow) by its right end and top (--bd-tx, --bd-ty); the
+   line under it and the tags on the wall at the left, at --bd-gy. */
+.proj-backdrop .sec-id{position:static}
+.proj-backdrop .bd-title{
   position:absolute;z-index:2;
   right:calc(100% - var(--fx) - var(--art-w) * var(--bd-tx) / 100);
   top:calc(var(--fy) + var(--art-h) * var(--bd-ty) / 100);
 }
+.proj-backdrop .bd-tags{
+  position:absolute;z-index:2;left:var(--px);max-width:calc(var(--fx) + var(--art-w) * .2 - var(--px));
+  top:calc(var(--fy) + var(--art-h) * var(--bd-gy, 19) / 100);
+}
 /* As large as the room between the page margin and where it ends behind the statue allows (the word is about 5 of its own heights wide). */
 .proj-backdrop .sec-title{white-space:nowrap;line-height:.95;
   font-size:min(calc(var(--art-w) * .068),calc((50vw - var(--art-w) / 2 + var(--art-w) * var(--bd-tx) / 100 - var(--px)) / 5.1))}
-.proj-backdrop .sec-role{margin-top:calc(var(--art-w) * .012)}
+.proj-backdrop .sec-role{margin-top:0}
 .proj-backdrop .proj-bar{margin:calc(var(--art-w) * .014) 0 0;padding:0;border:0;justify-content:flex-start}
 .proj-backdrop .sec-sub{
   position:absolute;z-index:2;max-width:none;
@@ -1250,13 +1259,13 @@ section.proj-backdrop > .proj-go{position:absolute;z-index:2;left:var(--px);bott
 .proj-backdrop .bd-art::before{top:-1px;-webkit-mask-image:url(/assets/img/brush-edge-top.svg);mask-image:url(/assets/img/brush-edge-top.svg)}
 .proj-backdrop .bd-art::after{bottom:-1px;-webkit-mask-image:url(/assets/img/brush-edge-bottom.svg);mask-image:url(/assets/img/brush-edge-bottom.svg);-webkit-mask-position:300px 0;mask-position:300px 0}
 .proj-backdrop .sec-num::before{background:currentColor;opacity:.6}
-.proj-backdrop .model-rail::before,.proj-backdrop .model-rail::after{border-color:rgba(10,9,8,.3) !important}
-.proj-backdrop .model-rail .rail-tick{color:rgba(10,9,8,.45) !important}
+.proj-backdrop .model-rail::before,.proj-backdrop .model-rail::after{border-color:rgba(var(--text-day-rgb),.3) !important}
+.proj-backdrop .model-rail .rail-tick{color:rgba(var(--text-day-rgb),.45) !important}
 .proj-backdrop .sec-title,.proj-backdrop .sec-role{color:var(--text) !important}
 .proj-backdrop .sec-sub{color:var(--muted) !important}
 /* Its small gold labels deepened to read on the light photograph (the section's --proj is set inline). */
-.proj-backdrop .sec-num,.proj-backdrop .proj-status{color:#7a5c0c !important}
-body.day .proj-backdrop .sec-num,body.day .proj-backdrop .proj-status{color:#6b4ea3 !important}
+.proj-backdrop .sec-num,.proj-backdrop .proj-status{color:var(--accent-deep,#7a5c0c) !important}
+body.day .proj-backdrop .sec-num,body.day .proj-backdrop .proj-status{color:var(--accent) !important}
 /* Phone: one column on the photograph's own wall, carried down: the 3D slot,
    the title on the wall above the statue, the photograph, then the button and
    the words on the floor below it. The cut-out is the photograph here, in the
@@ -1270,6 +1279,7 @@ body.day .proj-backdrop .sec-num,body.day .proj-backdrop .proj-status{color:#6b4
   section.proj-backdrop > .model-rail{order:1;top:auto;bottom:auto}
   section.proj-backdrop > .sec-head{display:contents}
   .proj-backdrop .sec-id{order:2;position:static;margin-top:18px}
+  .proj-backdrop .bd-title,.proj-backdrop .bd-tags{position:static;max-width:none}
   .proj-backdrop .sec-title{font-size:clamp(38px,11vw,52px)}
   .proj-backdrop .bd-img{display:none}
   .proj-backdrop .bd-front{
@@ -1323,3 +1333,42 @@ body.day .dc-plate .dc-print.day{display:block}
    below it stay where the page puts them, the model drawn over them too. */
 section.proj-plate{z-index:auto}
 .proj-plate .dc-plate{z-index:-1}
+
+/* ── A 3D SLOT IN THE HEADING ROW (SuperAdobe, 2026-11-29) ──
+   data/projects.js stage:'head': the slot stands between the name and the
+   words, in the middle, where the section's picture was; the section keeps no
+   side column for it. On a phone: the name, the model, the words. */
+section.proj-stagehead{padding-right:28px;padding-left:28px}
+.proj-stagehead .sec-head{align-items:center;flex-wrap:nowrap}
+.proj-stagehead .sec-head > .model-rail{position:relative;inset:auto;flex:0 0 clamp(300px,30vw,440px);height:clamp(300px,34vw,420px);margin:0 auto}
+@media(max-width:980px){
+  section.proj-stagehead{padding-left:22px;padding-right:22px}
+  .proj-stagehead .sec-head{flex-direction:column;align-items:stretch;flex-wrap:nowrap}
+  .proj-stagehead .sec-head > .model-rail{flex:none;max-width:none;height:340px;margin:4px 0 !important}
+}
+
+/* The hero's Death Culture button (2026-11-29): its skull logo in red, drawn
+   from the logo file as a mask so it takes the button's colour. */
+.btn.icon.dc{color:var(--red);border-color:rgba(196,68,68,.36)}
+.btn.icon.dc:hover{color:var(--red);border-color:var(--red);background:rgba(196,68,68,.1)}
+/* The skull fills its button to the frame: the trunk ends at the bottom edge, the maze at the top. */
+.btn.icon.dc{overflow:hidden;padding:0;align-items:stretch}
+.btn.icon .dc-ico{display:block;width:100%;height:100%;min-height:42px;background:currentColor;
+  -webkit-mask:url(/assets/img/death-culture-logo.svg) center bottom / cover no-repeat;mask:url(/assets/img/death-culture-logo.svg) center bottom / cover no-repeat}
+body.day .btn.icon.dc{border-color:rgba(var(--red-day-rgb),.4)}
+
+/* The bar over a light photograph (Mirbreak, 2026-11-29): while it stands over
+   a .proj-backdrop section it takes the day palette on its own (nav.js puts
+   .bar-day on it), and goes back as the section leaves it. In day mode it is
+   the day palette already, so nothing changes then. */
+header{transition:background-color .35s,border-color .35s,color .35s}
+header.bar-day{
+  color-scheme:light;
+  /* The day palette, the theme's where Studio's Theme sets it (--text-day…). */
+  --bg:var(--bg-day,#ece9e1);--panel:var(--panel-day,#dad6cc);--border:var(--border-day,#a8a294);
+  --text:var(--text-day,#0a0908);--muted:var(--muted-day,#3c3a34);--surface:var(--surface-day,#dcd7ca);--surface2:var(--surface2-day,#cac4b8);
+  --accent:var(--accent-day,#6b4ea3);--mirror:var(--mirror-day,#1e7a45);--red:var(--red-day,#9e2b2b);--earth:var(--earth-day,#8a5a22);
+  --glass:rgba(var(--bg-day-rgb,236,233,225),.86);--card-inner:rgba(var(--bg-day-rgb,236,233,225),.5);
+}
+header.bar-day .brand svg{filter:drop-shadow(0 1px 6px rgba(var(--accent-day-rgb),.4))}
+header.bar-day .nav-link.pe{border-color:rgba(var(--mirror-day-rgb),.4)}

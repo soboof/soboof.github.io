@@ -114,7 +114,7 @@
       cards.push(...items);
     }
     const sections = Array.from(root.querySelectorAll('section[id]')).filter(el => !el.parentElement.closest('section') && !inSkip(el))
-      .map(el => ({ id: el.id, el, rail: el.querySelector(':scope > .model-rail'), stockSide: el.classList.contains('rail-left') ? 'left' : el.classList.contains('rail-right') ? 'right' : null }));
+      .map(el => ({ id: el.id, el, rail: el.querySelector('.model-rail'), stockSide: el.classList.contains('rail-left') ? 'left' : el.classList.contains('rail-right') ? 'right' : null }));
     /* Where the sections stood, so a new order is put into the same places. */
     const slots = sections.map(s => ({ parent: s.el.parentNode, mark: document.createComment('sbf-slot') }));
     sections.forEach((s, i) => s.el.parentNode.insertBefore(slots[i].mark, s.el));
@@ -301,7 +301,7 @@
     for (const el of delDone) el.removeAttribute('data-sbf-del');
     delDone = [];
     const hero = document.querySelector('.hero');
-    const secs = index().sections.concat(hero ? [{ id: 'hero', el: hero, rail: hero.querySelector(':scope > .model-rail') }] : []).filter(s => s.el && s.rail);
+    const secs = index().sections.concat(hero ? [{ id: 'hero', el: hero, rail: hero.querySelector('.model-rail') }] : []).filter(s => s.el && s.rail);
     for (const s of secs) {
       if (s.el.dataset.sbfRailSide) { s.el.classList.add('rail-' + s.el.dataset.sbfRailSide); delete s.el.dataset.sbfRailSide; }
     }

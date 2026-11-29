@@ -125,6 +125,7 @@ points at a photo that is not on disk, and it warns when a `metaDesc` falls outs
 | `src/partials/*.html` | The chrome every page shares — edit once, changes everywhere |
 | `build.js` | The generator |
 | `brand.js` | The logo step of the build: everything logo-shaped, made from `assets/brand/` |
+| `icons.js` | The phone and search icons (`favicon.ico`, `apple-touch-icon.png`, the Android icons, `site.webmanifest`), pictured from the tab icon. Needs Playwright; run it when the mark changes, and the build warns until you do |
 
 In the `src/pages` files only the regions between `<!-- BUILD:name -->`
 and `<!-- /BUILD:name -->` are rewritten; hand-written copy outside those markers survives a
@@ -234,8 +235,19 @@ the Engine and Mirbreak. Do not reintroduce the link when editing this copy.
 The order is the order of `data/projects.js`, and two things follow from it and have to
 move with it: the section numbers, and the side each vertical rail sits on (they alternate
 from the first project, and `about` / `more` / `contact` continue the alternation by hand).
-The `STATES` array in `index.html`'s 3D scene script is **indexed by document order**, so
-reordering projects means reordering it to match, or the rail shows the wrong model.
+The `STATES` array in the 3D scene (`assets/js/home-scene.js`) is **indexed by document order**, so
+reordering projects means reordering it to match, or the rail shows the wrong model. Mirbreak
+plays the same scene with its own `STATES`, set in `src/pages/mirbreak.html` as
+`window.SBF_SCENE_STATES`; its slots are kept in `data/site.json` under `pages.mirbreak.slots`
+(the homepage's under the top-level `slots`). A look's `v` names the theme colour it stands for,
+so Studio's Theme recolours the model wherever the Theme sets that colour.
+
+**Theme colours in the stylesheets.** Studio's Theme (`assets/js/site-theme.js`) reaches every page
+through CSS variables. Faint tints of a theme colour are written as named channels, as the
+accent's always were: `rgba(var(--mirror-night-rgb),.09)`, not `rgba(207,214,220,.09)`. The text
+on a primary button, its hover and the deep accent are `var(--on-accent,#15140f)`,
+`var(--accent-hover,#f0d060)` and `var(--accent-deep,#7a5c0c)`. Keep to that when adding CSS:
+a colour written out as a number does not change when the Theme does.
 
 Mirbreak's own material — the work grid and the four working-method chapters — lives on
 `/mirbreak/`, so all four projects are reached the same way rather than one of them owning
@@ -435,7 +447,9 @@ Every indexable page carries:
 
 - a unique `<title>` (46–55 chars) and `<meta name="description">` (134–162 chars)
 - `<link rel="canonical">` pointing at `https://soboof.com/…` — matching `sitemap.xml`
-- Open Graph and Twitter card tags, with a real artwork photo as `og:image`
+- Open Graph and Twitter card tags, with a real artwork photo as `og:image`. The homepage is the
+  exception: its `og:image` is `assets/img/home-og.jpg`, a 1200×630 capture of the night-mode
+  hero (logo, hero figure, tagline). Retake it whenever the hero changes
 - JSON-LD structured data in a `@graph`:
 
 | Page | Schema types |

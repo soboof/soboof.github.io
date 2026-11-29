@@ -1,5 +1,7 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{
+  /* Channels of the theme's colours, for tints (Studio's Theme sets them: assets/js/site-theme.js). */
+  --earth-night-rgb:201,138,75;--green-night-rgb:76,175,125;--mirror-day-rgb:30,122,69;--mirror-night-rgb:207,214,220;
   --accent-night-rgb:232,197,71;--accent-day-rgb:107,78,163; /* the accent's channels: glows and rules mix from them (Studio's theme sets them) */
   color-scheme:dark;
   --bg:#15140f;--panel:#0e0d0a;--border:#2e2b28;
@@ -100,13 +102,13 @@ header::before{
 .nav-link:hover{color:var(--accent);border-color:var(--border);text-decoration:none}
 .nav-link.cta{border-color:var(--accent);color:var(--accent);background:rgba(var(--accent-night-rgb),.05)}
 .nav-link.cta:hover{background:rgba(var(--accent-night-rgb),.13);text-decoration:none}
-.nav-link.pe{border-color:rgba(207,214,220,.3);color:var(--mirror)}
-.nav-link.pe:hover{border-color:var(--mirror);background:rgba(207,214,220,.09);text-decoration:none}
-body.day .nav-link.pe{border-color:rgba(30,122,69,.4)}
-body.day .nav-link.pe:hover{background:rgba(30,122,69,.08)}
+.nav-link.pe{border-color:rgba(var(--mirror-night-rgb),.3);color:var(--mirror)}
+.nav-link.pe:hover{border-color:var(--mirror);background:rgba(var(--mirror-night-rgb),.09);text-decoration:none}
+body.day .nav-link.pe{border-color:rgba(var(--mirror-day-rgb),.4)}
+body.day .nav-link.pe:hover{background:rgba(var(--mirror-day-rgb),.08)}
 /* The second tool sits beside the builder, tinted the way its section is. */
-.nav-link.sa{border-color:rgba(201,138,75,.34);color:var(--earth)}
-.nav-link.sa:hover{border-color:var(--earth);background:rgba(201,138,75,.11);text-decoration:none}
+.nav-link.sa{border-color:rgba(var(--earth-night-rgb),.34);color:var(--earth)}
+.nav-link.sa:hover{border-color:var(--earth);background:rgba(var(--earth-night-rgb),.11);text-decoration:none}
 
 /* Tools — the builder and the generator carry their mark only on wide screens.
    The name stays in the DOM for screen readers and in the title attribute for
@@ -162,7 +164,7 @@ body.day .nav-link.pe:hover{background:rgba(30,122,69,.08)}
 .nav-link.current{color:var(--accent);background:rgba(var(--accent-night-rgb),.06);border-color:var(--border)}
 .status-dot{
   width:7px;height:7px;border-radius:50%;background:var(--green);
-  box-shadow:0 0 8px rgba(76,175,125,.7);
+  box-shadow:0 0 8px rgba(var(--green-night-rgb),.7);
   animation:pulse 2s ease-in-out infinite;
 }
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
@@ -367,8 +369,8 @@ section{max-width:1280px;margin:0 auto;padding:80px 28px;position:relative}
 .post-feat-new{
   position:absolute;right:14px;top:14px;z-index:2;
   font-family:var(--ff-m);font-size:8px;letter-spacing:.18em;text-transform:uppercase;
-  color:rgba(76,175,125,.9);background:rgba(7,5,3,.7);
-  border:1px solid rgba(76,175,125,.4);padding:4px 8px;border-radius:3px;backdrop-filter:blur(4px);
+  color:rgba(var(--green-night-rgb),.9);background:rgba(7,5,3,.7);
+  border:1px solid rgba(var(--green-night-rgb),.4);padding:4px 8px;border-radius:3px;backdrop-filter:blur(4px);
 }
 .post-feat-body{
   padding:36px 32px;display:flex;flex-direction:column;gap:12px;justify-content:center;

@@ -49,20 +49,20 @@
         <defs>
           <!-- Same triangular tiling the level cards use, dialled up for the hero. -->
           <pattern id="trP" width="32" height="27.71" patternUnits="userSpaceOnUse">
-            <polygon points="16,0 32,27.71 0,27.71" fill="none" stroke="rgba(232,197,71,.22)" stroke-width=".6"/>
-            <polygon points="0,0 32,0 16,27.71" fill="none" stroke="rgba(232,197,71,.12)" stroke-width=".6"/>
+            <polygon points="16,0 32,27.71 0,27.71" fill="none" style="stroke:rgba(var(--accent-night-rgb),.22)" stroke-width=".6"/>
+            <polygon points="0,0 32,0 16,27.71" fill="none" style="stroke:rgba(var(--accent-night-rgb),.12)" stroke-width=".6"/>
           </pattern>
         </defs>
         <rect width="280" height="112" fill="url(#trP)"/>
         <!-- Scattered tiles catching the light, snapped to the tiling grid -->
         <g stroke="#cfd6dc" stroke-opacity=".55" stroke-width=".6">
-          <polygon points="208,0 224,27.71 192,27.71"     fill="rgba(207,214,220,.16)"/>
-          <polygon points="80,27.71 96,55.42 64,55.42"    fill="rgba(207,214,220,.10)"/>
-          <polygon points="128,27.71 160,27.71 144,55.42" fill="rgba(207,214,220,.20)"/>
-          <polygon points="32,55.42 64,55.42 48,83.13"    fill="rgba(207,214,220,.08)"/>
-          <polygon points="176,55.42 192,83.13 160,83.13" fill="rgba(207,214,220,.14)"/>
-          <polygon points="96,83.13 128,83.13 112,110.84" fill="rgba(207,214,220,.09)"/>
-          <polygon points="240,83.13 256,110.84 224,110.84" fill="rgba(207,214,220,.12)"/>
+          <polygon points="208,0 224,27.71 192,27.71"     fill="#cfd6dc" fill-opacity=".16"/>
+          <polygon points="80,27.71 96,55.42 64,55.42"    fill="#cfd6dc" fill-opacity=".10"/>
+          <polygon points="128,27.71 160,27.71 144,55.42" fill="#cfd6dc" fill-opacity=".20"/>
+          <polygon points="32,55.42 64,55.42 48,83.13"    fill="#cfd6dc" fill-opacity=".08"/>
+          <polygon points="176,55.42 192,83.13 160,83.13" fill="#cfd6dc" fill-opacity=".14"/>
+          <polygon points="96,83.13 128,83.13 112,110.84" fill="#cfd6dc" fill-opacity=".09"/>
+          <polygon points="240,83.13 256,110.84 224,110.84" fill="#cfd6dc" fill-opacity=".12"/>
         </g>
         <text x="140" y="150" text-anchor="middle" class="poster-wordmark">AYENEH-KARI</text>
         <line x1="88" y1="162" x2="192" y2="162" stroke="#e8c547" stroke-opacity=".35" stroke-width=".7"/>
@@ -126,16 +126,16 @@
         <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice">
           <defs>
             <pattern id="trA" width="32" height="27.71" patternUnits="userSpaceOnUse">
-              <polygon points="16,0 32,27.71 0,27.71" fill="none" stroke="rgba(232,197,71,.16)" stroke-width=".5"/>
-              <polygon points="0,0 32,0 16,27.71" fill="none" stroke="rgba(232,197,71,.08)" stroke-width=".5"/>
+              <polygon points="16,0 32,27.71 0,27.71" fill="none" style="stroke:rgba(var(--accent-night-rgb),.16)" stroke-width=".5"/>
+              <polygon points="0,0 32,0 16,27.71" fill="none" style="stroke:rgba(var(--accent-night-rgb),.08)" stroke-width=".5"/>
             </pattern>
           </defs>
           <rect width="320" height="180" fill="#0d0a07"/>
           <rect width="320" height="180" fill="url(#trA)"/>
           <!-- framed mirror -->
           <g transform="translate(160,90)">
-            <rect x="-44" y="-58" width="88" height="116" fill="rgba(207,214,220,.08)" stroke="#e8c547" stroke-width="1.2"/>
-            <rect x="-38" y="-52" width="76" height="104" fill="none" stroke="rgba(232,197,71,.4)" stroke-width=".7"/>
+            <rect x="-44" y="-58" width="88" height="116" fill="#cfd6dc" fill-opacity=".08" stroke="#e8c547" stroke-width="1.2"/>
+            <rect x="-38" y="-52" width="76" height="104" fill="none" style="stroke:rgba(var(--accent-night-rgb),.4)" stroke-width=".7"/>
             <!-- mirror tessellation inside -->
             <g stroke="#cfd6dc" stroke-opacity=".55" fill="none" stroke-width=".5">
               <polygon points="-38,-52 0,-32 -38,-12"/>
@@ -152,8 +152,8 @@
             <circle cx="0" cy="-66" r="2" fill="#e8c547"/>
             <path d="M-3 -64 L0 -58 L3 -64" stroke="#e8c547" stroke-width=".8" fill="none"/>
           </g>
-          <text x="14" y="22" font-family="DM Mono, monospace" font-size="9" fill="rgba(232,197,71,.55)" letter-spacing="2">FRAMED MIRROR · 15×20</text>
-          <text x="14" y="164" font-family="DM Mono, monospace" font-size="7" fill="rgba(232,197,71,.3)" letter-spacing="1.4">AYENEH-KARI · ENTRY LEVEL</text>
+          <text x="14" y="22" font-family="DM Mono, monospace" font-size="9" style="fill:rgba(var(--accent-night-rgb),.55)" letter-spacing="2">FRAMED MIRROR · 15×20</text>
+          <text x="14" y="164" font-family="DM Mono, monospace" font-size="7" style="fill:rgba(var(--accent-night-rgb),.3)" letter-spacing="1.4">AYENEH-KARI · ENTRY LEVEL</text>
         </svg>
       </div>
 
@@ -180,8 +180,8 @@
         <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice">
           <defs>
             <pattern id="trB" width="32" height="27.71" patternUnits="userSpaceOnUse">
-              <polygon points="16,0 32,27.71 0,27.71" fill="none" stroke="rgba(232,197,71,.16)" stroke-width=".5"/>
-              <polygon points="0,0 32,0 16,27.71" fill="none" stroke="rgba(232,197,71,.08)" stroke-width=".5"/>
+              <polygon points="16,0 32,27.71 0,27.71" fill="none" style="stroke:rgba(var(--accent-night-rgb),.16)" stroke-width=".5"/>
+              <polygon points="0,0 32,0 16,27.71" fill="none" style="stroke:rgba(var(--accent-night-rgb),.08)" stroke-width=".5"/>
             </pattern>
           </defs>
           <rect width="320" height="180" fill="#0d0a07"/>
@@ -189,7 +189,7 @@
           <!-- Mirror sculpture: stacked polyhedra -->
           <g transform="translate(160,100)" stroke="#e8c547" fill="none" stroke-width="1.1" stroke-linejoin="round">
             <!-- base -->
-            <polygon points="-52,40 52,40 0,60" fill="rgba(232,197,71,.08)"/>
+            <polygon points="-52,40 52,40 0,60" style="fill:rgba(var(--accent-night-rgb),.08)"/>
             <!-- lower mass -->
             <polygon points="-48,20 48,20 0,40 -48,40"/>
             <polygon points="48,20 0,40 48,40"/>
@@ -205,14 +205,14 @@
             <polygon points="22,-30 0,-50 0,-6" opacity=".5"/>
             <!-- mirror glint highlights -->
             <g stroke="#cfd6dc" stroke-opacity=".65" stroke-width=".6">
-              <polygon points="-22,-30 0,-50 -11,-40" fill="rgba(207,214,220,.16)"/>
-              <polygon points="0,-50 22,-30 11,-40" fill="rgba(207,214,220,.1)"/>
-              <polygon points="-32,-6 0,20 -16,10" fill="rgba(207,214,220,.08)"/>
-              <polygon points="-48,20 0,40 -24,30" fill="rgba(207,214,220,.06)"/>
+              <polygon points="-22,-30 0,-50 -11,-40" fill="#cfd6dc" fill-opacity=".16"/>
+              <polygon points="0,-50 22,-30 11,-40" fill="#cfd6dc" fill-opacity=".1"/>
+              <polygon points="-32,-6 0,20 -16,10" fill="#cfd6dc" fill-opacity=".08"/>
+              <polygon points="-48,20 0,40 -24,30" fill="#cfd6dc" fill-opacity=".06"/>
             </g>
           </g>
-          <text x="14" y="22" font-family="DM Mono, monospace" font-size="9" fill="rgba(232,197,71,.55)" letter-spacing="2">SCULPTURE · MIRROR-TILED</text>
-          <text x="14" y="164" font-family="DM Mono, monospace" font-size="7" fill="rgba(232,197,71,.3)" letter-spacing="1.4">MIRBREAK · MODULAR · ADVANCED</text>
+          <text x="14" y="22" font-family="DM Mono, monospace" font-size="9" style="fill:rgba(var(--accent-night-rgb),.55)" letter-spacing="2">SCULPTURE · MIRROR-TILED</text>
+          <text x="14" y="164" font-family="DM Mono, monospace" font-size="7" style="fill:rgba(var(--accent-night-rgb),.3)" letter-spacing="1.4">MIRBREAK · MODULAR · ADVANCED</text>
         </svg>
       </div>
 
@@ -279,7 +279,7 @@
     <div class="booking-intro">
       <h2>Come build<br>your <span class="accent">sculpture</span>.</h2>
       <p>Pick a level — or both. Tell us roughly when you'd like to come, and Soboof will write back with confirmed dates and a small group to join.</p>
-      <p style="color:rgba(232,197,71,.55);font-size:11px;letter-spacing:.18em;text-transform:uppercase;margin-top:18px">Or reach out directly:</p>
+      <p style="color:rgba(var(--accent-night-rgb),.55);font-size:11px;letter-spacing:.18em;text-transform:uppercase;margin-top:18px">Or reach out directly:</p>
       <div class="channels">
         <a href="mailto:support@soboof.com" class="channel">
           <span class="channel-key">Email</span><span class="channel-val">support@soboof.com</span>

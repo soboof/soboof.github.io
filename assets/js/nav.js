@@ -57,3 +57,27 @@
   new MutationObserver(function () { var now = hidden(); if (was && !now) type(); if (now) el.textContent = ''; was = now; })
     .observe(root, { attributes: true, attributeFilter: ['class'] });
 })();
+
+/* The bar in day colours while it stands over a light photograph section
+   (.proj-backdrop: Mirbreak), back to the page's own as the section leaves it.
+   It goes over once the photograph's brush edge has passed under the bar. */
+(function () {
+  var header = document.querySelector('header');
+  var secs = document.querySelectorAll('.proj-backdrop');
+  if (!header || !secs.length) return;
+  var queued = false;
+  function check() {
+    queued = false;
+    var mid = header.getBoundingClientRect().bottom - 8, over = false;
+    for (var i = 0; i < secs.length; i++) {
+      var r = secs[i].getBoundingClientRect();
+      var edge = parseFloat(getComputedStyle(secs[i]).getPropertyValue('--edge')) || 150;
+      if (mid > r.top + edge * 0.6 && mid < r.bottom - edge * 0.6) { over = true; break; }
+    }
+    header.classList.toggle('bar-day', over);
+  }
+  function soon() { if (!queued) { queued = true; requestAnimationFrame(check); } }
+  window.addEventListener('scroll', soon, { passive: true });
+  window.addEventListener('resize', soon);
+  check();
+})();

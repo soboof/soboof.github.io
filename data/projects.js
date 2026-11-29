@@ -103,7 +103,7 @@ module.exports = [
                 front: 'polygon(20.65% 16.8%, 29.9% 16.58%, 29.5% 28.88%, 20.4% 28.88%, 20.5% 22.5%)',
                 /* Where the words stand, in % of the photo: the title block's right end and top;
                    the paragraph's left, top and width (on the floor right of the pomegranate). */
-                place: { tx: 24, ty: 12.5, wx: 68, wy: 70, ww: 27 } },
+                place: { tx: 43, ty: 5, gy: 19, wx: 68, wy: 70, ww: 27 } },
     examples: [
       { slug: 'space-fox' },
       { slug: 'simorgh-phoenix' },
@@ -122,6 +122,7 @@ module.exports = [
     meta:   ['LINO', 'A4', 'LIVE'],
     href:   'printing-lab.html',
     cta:    'See the prints',
+    logo:   'death-culture-logo.svg',   // the skull of print 34, upside down, traced
     accent: 'var(--red)',
     source: 'prints',
     /* Shown as a plate in the Hand Press Lab hero's manner, in place of the cards
@@ -157,6 +158,9 @@ module.exports = [
     accent: 'var(--earth)',
     logo:   'superadobe-logo.svg',
     external: true,
+    /* Its 3D slot (a SuperAdobe dome complex) in the heading row, where the screenshot
+       was; the screenshot stays listed below, unshown. */
+    stage:  'head',
     source: 'image',
     examples: [
       { img: 'superadobe-generator-screenshot.png',
