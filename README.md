@@ -125,6 +125,7 @@ points at a photo that is not on disk, and it warns when a `metaDesc` falls outs
 | `src/partials/*.html` | The chrome every page shares — edit once, changes everywhere |
 | `build.js` | The generator |
 | `brand.js` | The logo step of the build: everything logo-shaped, made from `assets/brand/` |
+| `og.js` | The social preview images (`assets/img/og/`): each page photographed, each piece drawn as a card. Needs Playwright; run it after a page's look changes or a piece is added |
 | `icons.js` | The phone and search icons (`favicon.ico`, `apple-touch-icon.png`, the Android icons, `site.webmanifest`), pictured from the tab icon. Needs Playwright; run it when the mark changes, and the build warns until you do |
 
 In the `src/pages` files only the regions between `<!-- BUILD:name -->`
@@ -447,14 +448,13 @@ Every indexable page carries:
 
 - a unique `<title>` (46–55 chars) and `<meta name="description">` (134–162 chars)
 - `<link rel="canonical">` pointing at `https://soboof.com/…` — matching `sitemap.xml`
-- Open Graph and Twitter card tags, with a real artwork photo as `og:image`. The homepage is the
-  exception: its `og:image` is `assets/img/home-og.jpg`, a 1200×630 capture of the night-mode
-  hero (logo, hero figure, tagline). Retake it whenever the hero changes
+- Open Graph and Twitter card tags, with a 1200×630 `og:image` made by `og.js` (see *Social
+  preview images* below); a page or piece without one falls back to its own photo
 - JSON-LD structured data in a `@graph`:
 
 | Page | Schema types |
 |---|---|
-| `index.html` | `WebSite`, `Organization` |
+| `index.html` | `WebSite`, `Organization` (with `knowsAbout`), the four projects: two `SoftwareApplication` (Pythagoras Engine, SuperAdobe Generator) and two `CreativeWorkSeries` (Mirbreak, Death Culture) |
 | `mirbreak.html` | `CreativeWorkSeries`, `BreadcrumbList` |
 | `about.html` | `AboutPage` (with `Person`), `BreadcrumbList` |
 | `journal.html` | `Blog`, `BreadcrumbList` |
@@ -472,10 +472,32 @@ and subtitle are all written into the raw HTML by the build, not injected at run
 crawler that runs no JavaScript still sees them. The rest of the page builds from the
 generated `PRODUCT` object.
 
-Two known gaps: the artwork pages' `og:image` uses portrait photographs, where social previews
-prefer a 1200×630 landscape crop (`death-culture.html` has a proper one at
-`assets/img/death-culture/death-culture-og.jpg`), and there is no `article:published_time` on
-journal entries because the journal has no individual post pages yet.
+One known gap: there is no `article:published_time` on journal entries because the journal has
+no individual post pages yet.
+
+### Social preview images
+
+What a shared link shows (WhatsApp, LinkedIn, Facebook, X, iMessage) is one 1200×630 JPEG per
+page in `assets/img/og/`, made by `og.js`:
+
+- `og/<page>.jpg` for each page in `data/pages.js` (`index`, `mirbreak`, …): the top of the page
+  photographed in night mode, at a slightly narrow width so its text still reads in a feed
+- `og/work/<slug>.jpg` for each piece: a card with its first photo, name, line and code
+
+The build picks a card up by its file name and adds the image size tags; without one it uses
+the page's `ogImage` or the piece's first photo. When a page's look changes or a piece is
+added, retake them: `node og.js` for all, or `node og.js mirbreak space-fox` for some. Like
+`icons.js` it needs Playwright (`npm i --no-save playwright-core`). A piece whose photo crops
+badly on its card can set `ogFocus: '50% 30%'` in `data/artworks.js` (CSS `object-position`).
+
+### Search keywords
+
+Titles, descriptions and keywords aim at two audiences: people who search for geometry and
+mathematics in art (polyhedra, faceted and low poly forms, Johnson solids) and people who search
+for 3D and graphics (3D-printed sculpture, procedural modeling, linocut and relief print). The
+artwork `keywords` lead with the geometric description of the piece; the Workshop also carries
+Dutch local terms (*creatieve workshop Leeuwarden*). Ayeneh-Kari was added to UNESCO's
+Intangible Cultural Heritage list in 2025, and the Mirbreak and Workshop copy names that.
 
 ## Still to do
 

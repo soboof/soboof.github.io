@@ -92,7 +92,7 @@ function card(a) {
 <div class="edge"></div>
 <div class="left">
   <div class="kicker">Mirbreak · ${esc(a.code)}</div>
-  <h1 id="name">${esc(a.name)}</h1>
+  <h1 id="card-name">${esc(a.name)}</h1>
   <div class="sub">${esc(a.subtitle.replace(/\s*—\s*/g, ': '))}</div>
   <div class="meta">Hand-cut Ayeneh-Kari mirror · ${esc(a.editionSpec)}${size ? ' · ' + size : ''}</div>
   <div class="foot">
@@ -145,7 +145,7 @@ async function main() {
     await cpage.setContent(card(a), { waitUntil: 'networkidle' });
     await cpage.evaluate(async () => {
       await document.fonts.ready;
-      const h = document.getElementById('name');   // long names step down until they fit: two lines, no word wider than the column
+      const h = document.getElementById('card-name');   // long names step down until they fit: two lines, no word wider than the column
       const text = document.createRange(); text.selectNodeContents(h);   // the words themselves, overflow included
       let s = 76;
       while ((h.offsetHeight > 2 * s * 1.0 || text.getBoundingClientRect().width > h.clientWidth) && s > 40) { s -= 2; h.style.fontSize = s + 'px'; }
@@ -156,4 +156,6 @@ async function main() {
   server.close();
 }
 
-main().catch(e => { console.error(e); process.exit(1); });
+module.exports = { card };
+
+if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });

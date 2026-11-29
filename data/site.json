@@ -67,8 +67,7 @@
       "look": "chrome",
       "interact": "scroll",
       "view": "angle",
-      "size": 1.1,
-      "hover": "nod",
+      "size": 1.55,
       "scrollTurn": "section",
       "turns": 1,
       "yaw": 1.95,
@@ -84,26 +83,29 @@
     "death-culture": {
       "kind": "model",
       "model": "pythagoras_m80.obj",
-      "size": 1.65,
+      "size": 2.35,
       "speed": 0.7,
       "hover": "none",
       "smooth": 2,
       "look": "wire",
       "solid": true,
-      "rotX": 2.0944,
-      "rotZ": 1.5708,
-      "rotY": 3.1416
+      "rotX": 1.0647,
+      "rotZ": 1.3614,
+      "rotY": 3.1416,
+      "view": "angle"
     },
     "superadobe": {
       "kind": "model",
       "model": "superadobe-complex.obj",
-      "look": "shaded",
       "color": "#d8c6a0",
       "size": 1,
       "interact": "none",
-      "speed": 0.6,
       "hover": "none",
-      "sizePhone": 0.9
+      "sizePhone": 0.9,
+      "look": "shaded",
+      "solid": true,
+      "rotZ": -0.1396,
+      "speed": 0
     },
     "contact": {
       "kind": "figure",
