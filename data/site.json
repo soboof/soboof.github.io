@@ -64,7 +64,7 @@
     "mirbreak": {
       "kind": "figure",
       "figure": "rose",
-      "look": "mirror",
+      "look": "chrome",
       "interact": "scroll",
       "view": "angle",
       "size": 1.1,
@@ -72,14 +72,14 @@
       "scrollTurn": "section",
       "turns": 1,
       "yaw": 1.95,
-      "color": "#ff0000",
       "motion": "none",
       "stand": {
         "x": 13,
         "y": 93,
         "from": "left"
       },
-      "redFaces": 1
+      "redFaces": 1,
+      "color": "#46006b"
     },
     "death-culture": {
       "kind": "model",
