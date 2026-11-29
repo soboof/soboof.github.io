@@ -1132,3 +1132,49 @@ body.day .btn.icon.pe{border-color:rgba(30,122,69,.4)}
 body.day .btn.icon.pe:hover{background:rgba(30,122,69,.08)}
 body.day .btn.icon.sa{border-color:rgba(138,90,34,.4)}
 body.day .btn.icon.sa:hover{background:rgba(138,90,34,.08)}
+
+/* By day the hero's owl and handwriting are the day accent's purple (they are gold by night). 2026-11-29. */
+body.day .hero-mark-name .hm-hand{color:rgb(var(--accent-day-rgb))}
+body.day .hero-mark-owl{color:rgb(var(--accent-day-rgb))}
+body.day .hero-mark-owl path,body.day .hero-mark-owl circle{fill:rgb(var(--accent-day-rgb));stroke:rgb(var(--accent-day-rgb))}
+
+/* Phone (2026-11-29): the hero's buttons in one line with the day/night button
+   and the same size, 44px a side. The hero fills the first screen (less the
+   Studio bar, in Studio) and its buttons stand at its foot, 14px up, which is
+   where the day/night button stands. */
+@media(max-width:980px){
+  #theme-toggle{width:44px;height:44px;border-radius:7px}
+  .hero.hero-centred{min-height:calc(100vh - var(--le-bar, 0px));min-height:calc(100svh - var(--le-bar, 0px));padding-bottom:14px;grid-template-rows:auto auto 1fr}
+  .hero.hero-centred > .hero-content{align-self:end}
+  .hero.hero-centred .hero-actions .btn{height:44px;min-height:44px;padding-top:0;padding-bottom:0;box-sizing:border-box}
+  .hero.hero-centred .hero-actions .btn.icon{width:44px}
+}
+
+/* The Pythagoras Engine section's stage (2026-11-29): a formation built module
+   by module (assets/js/pe-build.js, build.js buildStage), in place of the three
+   cards, with no frame and no background. The stage holds the view (sticky,
+   under the bar) while two screens are scrolled, and the scroll builds it;
+   complete, the page goes on to the next section. */
+.pe-build-pin{--bar:calc(60px + env(safe-area-inset-top, 0px) + var(--le-bar, 0px));position:relative;height:calc(100vh - var(--bar) + 200vh);height:calc(100svh - var(--bar) + 200svh)}
+.pe-build{position:sticky;top:var(--bar);height:calc(100vh - var(--bar));height:calc(100svh - var(--bar));box-sizing:border-box;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;padding:26px 0 30px}
+/* Desktop: the formation fills the stage; the title at its top left and the words at
+   its bottom right, behind it where they meet (as the hero's words are). */
+.pe-build-view{position:absolute;inset:0;z-index:1;pointer-events:none}
+.pe-build-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pe-build-title{grid-column:1;grid-row:1;align-self:start;z-index:0}
+.pe-build-words{grid-column:2;grid-row:3;justify-self:end;align-self:end;margin:0;position:relative;z-index:0}
+/* Phone: the title, the formation, the words, one under another, the formation over
+   the edges of both. */
+@media(max-width:900px){
+  .pe-build{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;padding:16px 0 18px}
+  .pe-build-view{position:relative;inset:auto;grid-column:1;grid-row:2;margin:-44px 0}
+  .pe-build-words{grid-column:1;grid-row:3;justify-self:start;max-width:none}
+  .pe-build .pe-build-hud{grid-column:1;grid-row:4;margin-top:14px}
+}
+.pe-build-hud{grid-column:1;grid-row:3;align-self:end;position:relative;z-index:2;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.pe-build-name{font-family:var(--ff-h);font-weight:700;font-size:17px;line-height:1.15;letter-spacing:-.01em;color:var(--text)}
+.pe-build-count{font-family:var(--ff-m);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--proj)}
+.pe-build-count b{font-weight:400;color:var(--text)}
+.pe-build-bar{position:relative;display:block;width:160px;height:2px;background:rgba(127,127,127,.22)}
+.pe-build-bar i{position:absolute;inset:0;background:var(--proj);transform-origin:left;transform:scaleX(0)}

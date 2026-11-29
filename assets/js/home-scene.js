@@ -77,6 +77,46 @@
   /* The Pop look's colours: violet first and most, with as much pink (hot,
      light and deep), then indigo, lavender and a little gold, so a figure reads as purple with pops of colour. */
   const POP_PALETTE = ['#7c3aed', '#ec4899', '#4c1d95', '#f472b6', '#a78bfa', '#db2777', '#7c3aed', '#f5c542', '#ec4899', '#5b21b6'].map(h => new THREE.Color(h));
+  /* By day the chrome's white (its brightest sky and its glints) turns a dark
+     purple-red and its pink a deeper pink, so they hold on the light paper; its
+     gold stays. */
+  const DAY_SHINE = '#5f0f40', DAY_PINK = '#a3155a';
+
+  /* "Chrome": an abstract chrome, as a comic draws it. A matcap (the colour a
+     surface shows for each way it faces the camera) worked out from the view
+     reflected in the surface: a pale sky in hard bands, a dark horizon line a
+     little under the middle, a hot ground under it (the slot's colour, pink,
+     then the site's gold), and a white window glint up to the left. No
+     gradients: every band is flat, so it reads as drawn chrome. */
+  function chromeMatcap(hex, day) {
+    const N = 256, cv = document.createElement('canvas');
+    cv.width = cv.height = N;
+    const g = cv.getContext('2d'), img = g.createImageData(N, N);
+    const C = new THREE.Color(hex), W = new THREE.Color(day ? DAY_SHINE : '#ffffff'), INK = new THREE.Color('#120a1f');
+    const PINK = new THREE.Color(day ? DAY_PINK : '#ec4899'), GOLD = new THREE.Color('#f5c542');
+    const sky = [W, C.clone().lerp(W, 0.78), C.clone().lerp(W, 0.5), C.clone().lerp(W, 0.22)];
+    const ground = [C.clone().multiplyScalar(0.45), C.clone().lerp(PINK, 0.6), PINK.clone().lerp(GOLD, 0.5), GOLD];
+    for (let py = 0; py < N; py++) for (let px = 0; px < N; px++) {
+      let x = (px + 0.5) / N * 2 - 1, y = 1 - (py + 0.5) / N * 2;
+      const d = x * x + y * y;
+      if (d > 0.999) { const l = Math.sqrt(d / 0.999); x /= l; y /= l; }
+      const z = Math.sqrt(Math.max(0, 1 - x * x - y * y));
+      const rx = 2 * z * x, ry = 2 * z * y;          // where the reflected view goes
+      let c;
+      if (ry > -0.08) c = ry > 0.78 ? sky[0] : ry > 0.46 ? sky[1] : ry > 0.16 ? sky[2] : sky[3];
+      else if (ry > -0.2) c = INK;                     // the horizon
+      else { const t = -ry; c = t < 0.34 ? ground[0] : t < 0.6 ? ground[1] : t < 0.84 ? ground[2] : ground[3]; }
+      // The window glint: a hard, slanted slab of white up to the left.
+      const gx = rx + 0.42, gy = ry - 0.5, ga = gx * 0.86 - gy * 0.5, gb = gx * 0.5 + gy * 0.86;
+      if ((ga * ga) / 0.06 + (gb * gb) / 0.012 < 1) c = W;
+      // And a small one down to the right, on the ground.
+      if (((rx - 0.55) ** 2) / 0.012 + ((ry + 0.62) ** 2) / 0.004 < 1) c = W;
+      const i = (py * N + px) * 4;
+      img.data[i] = c.r * 255; img.data[i + 1] = c.g * 255; img.data[i + 2] = c.b * 255; img.data[i + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    return new THREE.CanvasTexture(cv);
+  }
 
   const root = new THREE.Group();
   scene.add(root);
@@ -147,7 +187,7 @@
      Every one is a group under `root`, faded in while it is the one shown
      (`vis`), so changing what plays between two sections is a cross-fade. */
   const things = {};   // key → thing
-  const thingKey = s => (!s || s.kind !== 'figure') ? 'model:' + ((s && s.model) || DEFAULT_MODEL) : 'figure:' + s.figure;
+  const thingKey = s => (!s || s.kind !== 'figure') ? 'model:' + ((s && s.model) || DEFAULT_MODEL) : 'figure:' + s.figure + (smoothOf(s) ? '@' + smoothOf(s) : '');
 
   function modelThing(file) {
     const k = 'model:' + file;
@@ -161,11 +201,39 @@
     const url = '/assets/models/' + file;
     fetch(url).then(r => file.endsWith('.gltf') ? r.json().then(parseGLTF) : r.text().then(parseOBJ)).then(parsed => {
       const geo = buildGeometry(parsed);
-      group.add(new THREE.Mesh(geo, mat));
+      t.mesh = new THREE.Mesh(geo, mat);
+      group.add(t.mesh);
       group.add(new THREE.LineSegments(new THREE.WireframeGeometry(geo), wireMat));
       t.ready = true;
     }).catch(e => console.warn('model load failed:', url, e));
     return t;
+  }
+
+  /* A model in "Pop" or "Chrome", the figures' looks, in the slot's colour: a
+     toon and a chrome material and the ink outline (a dark hull pushed out along
+     normals smoothed over each corner, drawn from behind), made the first time. */
+  let toonGradTex = null;
+  function toonGrad() {
+    if (toonGradTex) return toonGradTex;
+    const g = toonGradTex = new THREE.DataTexture(new Uint8Array([22, 22, 22, 255, 72, 72, 72, 255, 165, 165, 165, 255]), 3, 1, THREE.RGBAFormat);
+    g.minFilter = g.magFilter = THREE.NearestFilter; g.generateMipmaps = false; g.needsUpdate = true;
+    return g;
+  }
+  function dressModel(t) {
+    t.popMat = new THREE.MeshToonMaterial({ color: 0xffffff, gradientMap: toonGrad(), side: THREE.DoubleSide });
+    t.chromeMat = new THREE.MeshMatcapMaterial({ side: THREE.DoubleSide });
+    const inkMat = new THREE.MeshLambertMaterial({ color: 0x120a1f, emissive: 0x120a1f, side: THREE.BackSide });
+    inkMat.onBeforeCompile = sh => {
+      sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += normalize( objectNormal ) * 0.045;');
+    };
+    const g = t.mesh.geometry.clone(), p = g.getAttribute('position'), nr = g.getAttribute('normal'), sum = new Map();
+    const key = i => p.getX(i).toFixed(3) + ',' + p.getY(i).toFixed(3) + ',' + p.getZ(i).toFixed(3);
+    for (let i = 0; i < p.count; i++) { const k = key(i), v = sum.get(k) || [0, 0, 0]; v[0] += nr.getX(i); v[1] += nr.getY(i); v[2] += nr.getZ(i); sum.set(k, v); }
+    for (let i = 0; i < p.count; i++) { const v = sum.get(key(i)), l = Math.hypot(v[0], v[1], v[2]) || 1; nr.setXYZ(i, v[0] / l, v[1] / l, v[2] / l); }
+    t.ink = new THREE.Mesh(g, inkMat);
+    t.ink.visible = false;
+    t.group.add(t.ink);
+    t.mats.push(t.popMat, t.chromeMat, inkMat);
   }
 
   let castInfo = null;
@@ -183,9 +251,172 @@
     });
     return loaderJob;
   }
-  /** A figure's name is its file's name without .gltf (assets/models/cast/). */
-  function figureThing(name) {
-    const k = 'figure:' + name;
+  /* ── Smooth: PE's ◍ Smooth on a figure ────────────────────────────────────
+     The Catmull-Clark surface over the formation's own faces, step for step
+     as the Form makes it (pe-web/src/engine/smooth.ts): a face point per face,
+     an edge point per edge, a new place for every corner, a quad per corner of
+     every face. An edge with other than two faces on it is a crease: its edge
+     point is its middle and the corners on it follow that line. Every new
+     point's skin weights are made from its parents' by the same sums, so the
+     painted heat map goes on to the surface, and each quad keeps its face's
+     colour. The faces are found again from the file's polygon edges
+     (extras.polyEdges): triangles joined across an edge that is not one are
+     one face. Out comes a triangle soup, its normals smooth over the surface. */
+  const smoothOf = s => Math.max(0, Math.min(3, (s && s.smooth) | 0));
+  function smoothFigure(geo, levels) {
+    const pos = geo.getAttribute('position'), col = geo.getAttribute('color');
+    const si = geo.getAttribute('skinIndex'), sw = geo.getAttribute('skinWeight');
+    if (!pos || !si || !sw) return geo;
+    const idx = geo.index ? geo.index.array : null;
+    const nT = (idx ? idx.length : pos.count) / 3;
+    const cornerOf = (t, k) => (idx ? idx[t * 3 + k] : t * 3 + k);
+    // Weld the corners by position (within EPS, across grid cells too).
+    const EPS = 2e-3, cells = new Map(), wid = new Int32Array(pos.count);
+    const V = [];   // [{p:[x,y,z], w:Map(joint → weight)}]
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      const cx = Math.floor(x / EPS), cy = Math.floor(y / EPS), cz = Math.floor(z / EPS);
+      let found = -1;
+      for (let a = -1; a <= 1 && found < 0; a++) for (let b = -1; b <= 1 && found < 0; b++) for (let c = -1; c <= 1 && found < 0; c++) {
+        const list = cells.get((cx + a) + ',' + (cy + b) + ',' + (cz + c));
+        if (list) for (const v of list) { const p = V[v].p; if (Math.abs(p[0] - x) <= EPS && Math.abs(p[1] - y) <= EPS && Math.abs(p[2] - z) <= EPS) { found = v; break; } }
+      }
+      if (found < 0) {
+        found = V.length;
+        const w = new Map(), J = [si.getX(i), si.getY(i), si.getZ(i), si.getW(i)], K = [sw.getX(i), sw.getY(i), sw.getZ(i), sw.getW(i)];
+        for (let k = 0; k < 4; k++) if (K[k] > 0) w.set(J[k], (w.get(J[k]) || 0) + K[k]);
+        V.push({ p: [x, y, z], w });
+        const key = cx + ',' + cy + ',' + cz;
+        (cells.get(key) || cells.set(key, []).get(key)).push(found);
+      }
+      wid[i] = found;
+    }
+    const eKey = (a, b) => (a < b ? a + ',' + b : b + ',' + a);
+    // The faces' own edges, from the file.
+    const pe = geo.userData && geo.userData.polyEdges;
+    const polyEdge = new Set();
+    if (pe) for (let i = 0; i + 1 < pe.length; i += 2) polyEdge.add(eKey(wid[pe[i]], wid[pe[i + 1]]));
+    // Triangles joined across an edge that is no face edge are one face.
+    const tri = [], parent = [], byEdge = new Map();
+    for (let t = 0; t < nT; t++) {
+      const c0 = cornerOf(t, 0);
+      tri.push({ v: [wid[c0], wid[cornerOf(t, 1)], wid[cornerOf(t, 2)]], c: col ? [col.getX(c0), col.getY(c0), col.getZ(c0)] : [1, 1, 1] });
+      parent.push(t);
+      for (let k = 0; k < 3; k++) { const key = eKey(tri[t].v[k], tri[t].v[(k + 1) % 3]); (byEdge.get(key) || byEdge.set(key, []).get(key)).push(t); }
+    }
+    const root = t => { while (parent[t] !== t) t = parent[t] = parent[parent[t]]; return t; };
+    if (pe) for (const [key, ts] of byEdge) if (ts.length === 2 && !polyEdge.has(key)) parent[root(ts[0])] = root(ts[1]);
+    const groups = new Map();
+    for (let t = 0; t < nT; t++) { const r = root(t); (groups.get(r) || groups.set(r, []).get(r)).push(t); }
+    let F = [];     // [{f:[corner…], c:[r,g,b]}]
+    for (const ts of groups.values()) {
+      if (ts.length > 1) {
+        // The face's outline: the edges its triangles use once, walked as wound.
+        const used = new Set();
+        for (const t of ts) for (let k = 0; k < 3; k++) used.add(tri[t].v[k] + '>' + tri[t].v[(k + 1) % 3]);
+        const next = new Map();
+        let ok = true, nB = 0;
+        for (const t of ts) for (let k = 0; k < 3; k++) {
+          const a = tri[t].v[k], b = tri[t].v[(k + 1) % 3];
+          if (used.has(b + '>' + a)) continue;
+          if (next.has(a)) ok = false;
+          next.set(a, b); nB++;
+        }
+        const loop = [];
+        if (ok && nB >= 3) {
+          let v = next.keys().next().value;
+          for (let n = 0; n < nB; n++) { loop.push(v); v = next.get(v); if (v === undefined) break; }
+          ok = v === loop[0] && loop.length === nB && new Set(loop).size === nB;
+        } else ok = false;
+        if (ok) { F.push({ f: loop, c: tri[ts[0]].c }); continue; }
+      }
+      for (const t of ts) F.push({ f: tri[t].v.slice(), c: tri[t].c });
+    }
+    // A point made from others: its place and its weights by the same sums.
+    const mix = parts => {
+      const p = [0, 0, 0], w = new Map();
+      for (const [q, k] of parts) {
+        p[0] += q.p[0] * k; p[1] += q.p[1] * k; p[2] += q.p[2] * k;
+        for (const [j, x] of q.w) w.set(j, (w.get(j) || 0) + x * k);
+      }
+      return { p, w };
+    };
+    let P = V;
+    for (let lv = 0; lv < levels; lv++) {
+      const nV = P.length;
+      const fp = F.map(f => mix(f.f.map(i => [P[i], 1 / f.f.length])));
+      const E = new Map();
+      F.forEach((f, fi) => { const k = f.f.length; for (let i = 0; i < k; i++) { const a = f.f[i], b = f.f[(i + 1) % k], key = eKey(a, b); const e = E.get(key); if (e) e.F.push(fi); else E.set(key, { a, b, F: [fi] }); } });
+      const eIdx = new Map(), ep = [];
+      for (const [key, e] of E) {
+        eIdx.set(key, nV + ep.length);
+        ep.push(e.F.length === 2 ? mix([[P[e.a], 0.25], [P[e.b], 0.25], [fp[e.F[0]], 0.25], [fp[e.F[1]], 0.25]]) : mix([[P[e.a], 0.5], [P[e.b], 0.5]]));
+      }
+      const touchF = P.map(() => []), touchE = P.map(() => []), crease = P.map(() => []);
+      F.forEach((f, fi) => f.f.forEach(i => touchF[i].push(fi)));
+      for (const e of E.values()) { touchE[e.a].push(e); touchE[e.b].push(e); if (e.F.length !== 2) { crease[e.a].push(e.b); crease[e.b].push(e.a); } }
+      const vp = P.map((q, i) => {
+        const cr = crease[i];
+        if (cr.length) {
+          if (cr.length !== 2) return mix([[q, 1]]);
+          return mix([[q, 6 / 8 + 2 / 16], [P[cr[0]], 1 / 16], [P[cr[1]], 1 / 16]]);
+        }
+        const n = touchF[i].length;
+        if (n < 3 || touchE[i].length !== n) return mix([[q, 1]]);
+        const parts = [[q, (n - 3) / n]];
+        for (const fi of touchF[i]) parts.push([fp[fi], 1 / (n * n)]);
+        for (const e of touchE[i]) { parts.push([P[e.a], 1 / (n * n)]); parts.push([P[e.b], 1 / (n * n)]); }
+        return mix(parts);
+      });
+      const fBase = nV + ep.length, NF = [];
+      F.forEach((f, fi) => {
+        const k = f.f.length;
+        for (let i = 0; i < k; i++) {
+          const prev = f.f[(i + k - 1) % k], cur = f.f[i], nxt = f.f[(i + 1) % k];
+          NF.push({ f: [cur, eIdx.get(eKey(cur, nxt)), fBase + fi, eIdx.get(eKey(prev, cur))], c: f.c });
+        }
+      });
+      P = vp.concat(ep, fp); F = NF;
+    }
+    // Normals smooth over the surface, each face's area counted.
+    const nrm = P.map(() => [0, 0, 0]);
+    for (const f of F) {
+      const a = P[f.f[0]].p, b = P[f.f[1]].p, c = P[f.f[2]].p, d = P[f.f[3]].p;
+      const u = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], v = [d[0] - b[0], d[1] - b[1], d[2] - b[2]];
+      const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      for (const i of f.f) { nrm[i][0] += n[0]; nrm[i][1] += n[1]; nrm[i][2] += n[2]; }
+    }
+    // Each point's four heaviest joints, summing to one.
+    const top = P.map(q => {
+      const all = [...q.w].filter(x => x[1] > 0).sort((x, y) => y[1] - x[1]).slice(0, 4);
+      const s = all.reduce((t, x) => t + x[1], 0) || 1;
+      while (all.length < 4) all.push([0, 0]);
+      return all.map(x => [x[0], x[1] / s]);
+    });
+    const nC = F.length * 6;
+    const oP = new Float32Array(nC * 3), oN = new Float32Array(nC * 3), oC = new Float32Array(nC * 3), oJ = new Uint16Array(nC * 4), oW = new Float32Array(nC * 4);
+    let o = 0;
+    for (const f of F) for (const k of [0, 1, 2, 0, 2, 3]) {
+      const i = f.f[k], q = P[i].p, n = nrm[i], l = Math.hypot(n[0], n[1], n[2]) || 1;
+      oP.set(q, o * 3); oN.set([n[0] / l, n[1] / l, n[2] / l], o * 3); oC.set(f.c, o * 3);
+      for (let j = 0; j < 4; j++) { oJ[o * 4 + j] = top[i][j][0]; oW[o * 4 + j] = top[i][j][1]; }
+      o++;
+    }
+    const out = new THREE.BufferGeometry();
+    out.setAttribute('position', new THREE.BufferAttribute(oP, 3));
+    out.setAttribute('normal', new THREE.BufferAttribute(oN, 3));
+    out.setAttribute('color', new THREE.BufferAttribute(oC, 3));
+    out.setAttribute('skinIndex', new THREE.BufferAttribute(oJ, 4));
+    out.setAttribute('skinWeight', new THREE.BufferAttribute(oW, 4));
+    out.computeBoundingSphere();
+    return out;
+  }
+
+  /** A figure's name is its file's name without .gltf (assets/models/cast/);
+      `lvl` is its Smooth level (0, the faces as built, to 3). */
+  function figureThing(name, lvl) {
+    lvl = lvl | 0;
+    const k = 'figure:' + name + (lvl ? '@' + lvl : '');
     if (things[k]) return things[k];
     const group = new THREE.Group();
     group.visible = false;
@@ -199,7 +430,9 @@
         inner.traverse(o => {
           if (o.isSkinnedMesh || o.isMesh) {
             o.frustumCulled = false; // skinned: its rest bounds are not where it is
-            o.material = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.55, metalness: 0.1, side: THREE.DoubleSide, skinning: !!o.isSkinnedMesh });
+            const smooth = lvl > 0 && o.isSkinnedMesh;
+            if (smooth) o.geometry = smoothFigure(o.geometry, lvl);
+            o.material = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: !smooth, roughness: 0.55, metalness: 0.1, side: THREE.DoubleSide, skinning: !!o.isSkinnedMesh });
             t.mats.push(o.material);
             if (o.isSkinnedMesh && !t.bones.length) t.bones = o.skeleton.bones.slice();
           }
@@ -222,12 +455,12 @@
         for (const clip of gltf.animations) t.actions[clip.name] = t.mixer.clipAction(clip);
         t.clips = gltf.animations.map(c => c.name);
         t.ready = true;
-        if (pending.pose && pending.pose.figure === name) pending.pose.resolve(t);
+        if (pending.pose && pending.pose.key === k) pending.pose.resolve(t);
       }, undefined, e => console.warn('figure load failed:', name, e));
     }).catch(e => console.warn('figure load failed:', name, e));
     return t;
   }
-  const thingFor = s => (s && s.kind === 'figure' && s.figure) ? figureThing(s.figure) : modelThing((s && s.model) || DEFAULT_MODEL);
+  const thingFor = s => (s && s.kind === 'figure' && s.figure) ? figureThing(s.figure, smoothOf(s)) : modelThing((s && s.model) || DEFAULT_MODEL);
 
   /* ── where the slots are ──────────────────────────────────────────────── */
   /* The page's own slots, then any 3D slot put in a section added in Studio
@@ -449,10 +682,11 @@
       const color = s.color ? hexRGB(s.color) : tgt.color;
       tgt = {
         color: look === 'clay' ? [0.85, 0.82, 0.78] : color,
-        wire: look === 'wire' ? 1 : (look === 'shaded' || look === 'clay' || look === 'tint' || look === 'own') ? 0 : tgt.wire,
+        wire: look === 'wire' ? 1 : (look === 'shaded' || look === 'clay' || look === 'tint' || look === 'own' || look === 'pop' || look === 'chrome') ? 0 : tgt.wire,
         rotY: tgt.rotY * (s.speed == null ? 1 : s.speed),
         hex: s.color || tgt.hex,
-        scale: tgt.scale * (s.size || 1) * (s.hidden ? 0 : 1),
+        // On a phone (the page's own breakpoint, 980px) the slot's phone size on top.
+        scale: tgt.scale * (s.size || 1) * (window.innerWidth <= 980 ? (s.sizePhone || 1) : 1) * (s.hidden ? 0 : 1),
         label: s.hidden ? 'EMPTY SLOT' : s.kind === 'figure' ? String((s.figure || 'figure')).replace(/-/g, ' ').toUpperCase() + ' · THEATER' : tgt.label,
       };
     }
@@ -551,11 +785,26 @@
       const planes = clipOn && t === shown ? clipPlanes : null;
       for (const m of t.mats) if (m.clippingPlanes !== planes) { m.clippingPlanes = planes; m.needsUpdate = true; }
       if (t.kind === 'model') {
+        const mlook = (s && t === shown && s.look) || '';
+        const mPop = mlook === 'pop', mChrome = mlook === 'chrome', mInk = mPop || mChrome;
+        if (mInk && t.mesh && !t.ink) dressModel(t);
+        if (mChrome) {
+          const key = tgt.hex + (isDay ? '|day' : '');
+          if (t.chromeKey !== key) {
+            t.chromeKey = key;
+            if (t.chromeMat.matcap) t.chromeMat.matcap.dispose();
+            t.chromeMat.matcap = chromeMatcap(tgt.hex, isDay);
+            t.chromeMat.needsUpdate = true;
+          }
+        }
+        if (t.mesh) { const want = mPop ? t.popMat : mChrome ? t.chromeMat : t.mat; if (t.mesh.material !== want) t.mesh.material = want; }
+        if (t.ink) t.ink.visible = mInk;
+        if (t.popMat) t.popMat.color.setRGB(cur.r, cur.g, cur.b);
         t.mat.color.setRGB(cur.r, cur.g, cur.b);
         t.mat.opacity   = (1 - cur.wire) * 0.95 + 0.04;
         t.mat.depthWrite = cur.wire < 0.5;
         t.wireMat.color.setRGB(cur.r, cur.g, cur.b);
-        t.wireMat.opacity = cur.wire * 0.85 + 0.06;
+        t.wireMat.opacity = mInk ? 0 : cur.wire * 0.85 + 0.06;
       } else {
         const look = (s && t === shown && s.look) || 'own';
         /* "Shade": every face keeps how light or dark its own colour is, laid on
@@ -564,7 +813,7 @@
         const shadeKey = look === 'shade' ? (s.color || '#6b4ea3') : look === 'pop' ? 'pop' : 'own';
         if (t.shadeKey !== shadeKey) {
           t.shadeKey = shadeKey;
-          const base = new THREE.Color(shadeKey === 'own' ? '#ffffff' : shadeKey);
+          const base = new THREE.Color(shadeKey === 'own' || shadeKey.startsWith('pop') ? '#ffffff' : shadeKey);
           const deep = base.clone().multiplyScalar(0.28), pale = base.clone().lerp(new THREE.Color('#ffffff'), 0.3);
           t.group.traverse(o => {
             const g = o.geometry, c = g && g.getAttribute && g.getAttribute('color');
@@ -573,7 +822,7 @@
             const own = g.userData.ownColor;
             for (let i = 0; i < c.count; i++) {
               if (shadeKey === 'own') { c.setXYZ(i, own[i * 3], own[i * 3 + 1], own[i * 3 + 2]); continue; }
-              if (shadeKey === 'pop') {
+              if (shadeKey.startsWith('pop')) {
                 // Pop: each module's own hue picks a colour of a violet-led palette (a module keeps one colour).
                 const hsl = {}; new THREE.Color(own[i * 3], own[i * 3 + 1], own[i * 3 + 2]).getHSL(hsl);
                 const P = POP_PALETTE, q = P[Math.floor(hsl.h * P.length) % P.length];
@@ -590,9 +839,21 @@
            of the slot's colour (shadow, mid, light) by which way it faces the
            light, and an ink outline runs round the figure (a dark hull, pushed out
            along smoothed normals and drawn from behind). Made once per figure; the
-           figure's own materials are swapped back for any other look. */
-        const pop = look === 'pop';
-        if (pop && !t.popReady) {
+           figure's own materials are swapped back for any other look.
+           "Chrome" is the same figure, inked the same, in an abstract chrome
+           (chromeMatcap): drawn once per colour. */
+        const pop = look === 'pop', chrome = look === 'chrome', inked = pop || chrome;
+        if (chrome) {
+          const day = isDay, key = ((s && s.color) || '#7c3aed') + (day ? '|day' : '');
+          if (t.chromeKey !== key) {
+            t.chromeKey = key;
+            if (!t.chromeMat) t.chromeMat = new THREE.MeshMatcapMaterial({ side: THREE.DoubleSide, skinning: true });
+            if (t.chromeMat.matcap) t.chromeMat.matcap.dispose();
+            t.chromeMat.matcap = chromeMatcap((s && s.color) || '#7c3aed', day);
+            t.chromeMat.needsUpdate = true;
+          }
+        }
+        if (inked && !t.popReady) {
           t.popReady = true; t.popPairs = [];
           const grad = new THREE.DataTexture(new Uint8Array([22, 22, 22, 255, 72, 72, 72, 255, 165, 165, 165, 255]), 3, 1, THREE.RGBAFormat);
           grad.minFilter = grad.magFilter = THREE.NearestFilter; grad.generateMipmaps = false; grad.needsUpdate = true;
@@ -619,9 +880,9 @@
           }
         }
         if (t.popPairs) for (const pp of t.popPairs) {
-          const want = pop ? t.popMat : pp.own;
+          const want = pop ? t.popMat : chrome ? t.chromeMat : pp.own;
           if (pp.mesh.material !== want) pp.mesh.material = want;
-          pp.ink.visible = pop;
+          pp.ink.visible = inked;
         }
 
         for (const m of t.mats) {
@@ -793,14 +1054,14 @@
       start(slotId) {
         const s = SLOTS[slotId];
         if (!s || s.kind !== 'figure' || !s.figure) return Promise.reject(new Error('that slot plays no figure'));
-        const t = figureThing(s.figure);
+        const t = figureThing(s.figure, smoothOf(s));
         const begin = th => {
           pose.slot = slotId; pose.figure = s.figure; pose.thing = th;
           pose.q = th.bones.map(() => null);
           return { bones: th.bones.map(b => b.name), rest: th.rest.map(q => q.toArray()) };
         };
         if (t.ready) return Promise.resolve(begin(t));
-        return new Promise(res => { pending.pose = { figure: s.figure, resolve: th => { pending.pose = null; res(begin(th)); } }; });
+        return new Promise(res => { pending.pose = { figure: s.figure, key: t.key, resolve: th => { pending.pose = null; res(begin(th)); } }; });
       },
       stop() { pose.slot = null; pose.thing = null; pose.q = null; pose.handles = []; },
       /** The pose shown: one local turn a bone, null at its rest. */

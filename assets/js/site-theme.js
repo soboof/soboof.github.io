@@ -174,5 +174,81 @@
     ['Neon Lab', '#0a0a12', '#39e6c8', '#eef2f6', '#0f8f7a'],
   ].map(([name, nb, na, db, da]) => ({ name, night: { bg: nb, accent: na, ...derive('night', nb) }, day: { bg: db, accent: da, ...derive('day', db) } }));
 
-  return { COLORS, KEYS, FONTS, STOCK_FONT, PRESETS, cleanTheme, themeCss, fontHref, headTags, derive, mix };
+  /* ── a section's own colours ───────────────────────────────────────────────
+     Studio's ◐ Colours chip recolours one section of a page as a whole: the
+     same colours the theme sets (text, quiet text, accent, background,
+     surfaces, border, the projects' colours), by night and by day, set on the
+     section itself. The stylesheets draw everything from those variables, so
+     every heading, card, rule and glow inside the section follows at once.
+     Kept per page in data/site.json (`colors`, by the section's id; the hero
+     as `hero`, the footer as `footer`) and written by the build into the
+     page's <head> as one <style>, so it shows as the page loads. */
+  const SEC_KEY = /^[A-Za-z][A-Za-z0-9_-]{0,60}$/;
+  /** The selector a section's key names, under `body` (a selector for <body> itself, as `body.day`). */
+  const sectionSel = (key, body = 'body') => (key === 'footer' ? body + '>footer' : (body === 'body' ? '' : body + ' ') + (key === 'hero' ? '.hero' : '#' + key));
+  /** A page's section colours as they may be kept: by section, night and day, #rrggbb, only what was set. Null for none. */
+  function cleanColors(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const out = {};
+    for (const [k, v] of Object.entries(raw).slice(0, 80)) {
+      if (!SEC_KEY.test(k) || !v || typeof v !== 'object') continue;
+      const t = cleanTheme({ night: v.night, day: v.day });
+      if (t) out[k] = t;
+    }
+    return Object.keys(out).length ? out : null;
+  }
+  /** The CSS a page's section colours write ('' for none). */
+  function sectionCss(colors) {
+    const c = cleanColors(colors);
+    if (!c) return '';
+    const out = [];
+    for (const [k, t] of Object.entries(c)) {
+      const sel = sectionSel(k);
+      const n = t.night || {}, d = t.day || {};
+      /* The accent's channels are named for night and day, not switched by them, as on :root. */
+      const ch = [];
+      if (n.accent) ch.push(`--accent-night-rgb:${rgb(n.accent)}`);
+      if (d.accent) ch.push(`--accent-day-rgb:${rgb(d.accent)}`);
+      if (ch.length) out.push(`${sel}{${ch.join(';')}}`);
+      for (const [m, body] of [[n, 'body:not(.day)'], [d, 'body.day']]) {
+        const at = sectionSel(k, body);
+        const decl = KEYS.filter(x => m[x]).map(x => `--${x}:${m[x]}`);
+        if (!decl.length) continue;
+        /* Text is inherited as a colour, not as the variable: the section says it again. */
+        if (m.text) decl.push('color:var(--text)');
+        /* Its background, edge to edge across the window however narrow the section stands. */
+        if (m.bg) {
+          const b = rgb(m.bg);
+          decl.push(`--glass:rgba(${b},.86)`, `--card-inner:rgba(${b},.5)`, `--hero-fade:rgba(${b},.84)`, `--hero-fade-mid:rgba(${b},.6)`, `--hero-fade-end:rgba(${b},0)`,
+            'background:var(--bg)', 'box-shadow:0 0 0 100vmax var(--bg)', 'clip-path:inset(0 -100vmax)');
+        }
+        out.push(`${at}{${decl.join(';')}}`);
+        if (m.accent) out.push(`${at} svg [fill="#e8c547"]{fill:var(--accent)}${at} svg [stroke="#e8c547"]{stroke:var(--accent)}`);
+      }
+    }
+    return out.join('\n');
+  }
+  /** The <head> line a page's section colours add (build.js). */
+  const colorTags = colors => { const css = sectionCss(colors); return css ? `<style id="sbf-colors">${css}</style>\n` : ''; };
+  /** Light or dark, by how bright a colour reads (WCAG's relative luminance). */
+  function isLight(hex) {
+    if (!HEX.test(hex || '')) return false;
+    const [r, g, b] = [1, 3, 5].map(i => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.18;
+  }
+  /**
+   * Everything a section needs to read well on a background: its surfaces
+   * and border (as derive() makes them), and text that stands out on it, by
+   * how light the background is rather than by night or day, since a section
+   * can be light by night or dark by day.
+   */
+  function matchBg(bg) {
+    if (!HEX.test(bg || '')) return {};
+    const light = isLight(bg);
+    const T = k => COLORS.find(c => c.key === k)[light ? 'day' : 'night'];
+    return { ...derive(light ? 'day' : 'night', bg), text: T('text'), muted: T('muted') };
+  }
+
+  return { COLORS, KEYS, FONTS, STOCK_FONT, PRESETS, cleanTheme, themeCss, fontHref, headTags, derive, mix,
+    sectionSel, cleanColors, sectionCss, colorTags, isLight, matchBg };
 });

@@ -29,10 +29,19 @@
         "t:e5xfip": -1,
         "c:1napu21": -1,
         "c:8iaeqs": -1,
-        "t:asjqi7": -1
+        "t:asjqi7": -1,
+        "c:hbwd3k": -1
       },
       "text": {
-        "t:1pmkwkg": "<span class=\"line2\" style=\"font-size: 44px\">Soboof&nbsp;<span style=\"font-weight: normal;\">Deign studio</span></span>"
+        "t:1pmkwkg": "<span class=\"line2\" style=\"font-size: 44px\">Soboof&nbsp;<span style=\"font-weight: normal;\">Deign studio</span></span>",
+        "t:n6102k": "<span class=\"pe-build-name\">tn</span>\n        <span class=\"pe-build-count\"><b>08</b> / 54 modules</span>\n        <span class=\"pe-build-bar\"><i></i></span>"
+      },
+      "colors": {
+        "pythagoras-engine": {
+          "night": {
+            "mirror": "#e8d82c"
+          }
+        }
       }
     }
   },
@@ -46,8 +55,10 @@
       "view": "angle",
       "hover": "none",
       "color": "#6a0c8d",
-      "look": "tint",
-      "yaw": 0.45
+      "look": "chrome",
+      "yaw": 0.45,
+      "smooth": 2,
+      "sizePhone": 1.12
     },
     "mirbreak": {
       "kind": "figure",
@@ -357,18 +368,25 @@
             }
           ]
         }
-      }
+      },
+      "look": "chrome"
     },
     "death-culture": {
       "kind": "model",
       "model": "pythagoras_m21.gltf",
-      "interact": "none",
-      "size": 1.45,
-      "view": "front"
+      "size": 1.65,
+      "speed": 0.7,
+      "hover": "nod",
+      "smooth": 2,
+      "look": "wire"
     },
     "superadobe": {
-      "kind": "model",
-      "model": "pythagoras.obj"
+      "kind": "figure",
+      "model": "pythagoras.obj",
+      "figure": "the-young-goat",
+      "smooth": 3,
+      "look": "pop",
+      "interact": "none"
     },
     "contact": {
       "kind": "figure",
@@ -377,7 +395,8 @@
       "motion": "idle",
       "hover": "spin",
       "interact": "none",
-      "speed": 0.6
+      "speed": 0.6,
+      "look": "tint"
     },
     "pythagoras-engine": {
       "kind": "figure",
@@ -394,6 +413,9 @@
         }
       ],
       "view": "side"
+    },
+    "about": {
+      "look": "chrome"
     }
   },
   "theme": {

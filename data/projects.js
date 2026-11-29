@@ -71,15 +71,12 @@ module.exports = [
     accent: 'var(--mirror)',
     logo:   'pythagoras-engine-logo.svg',
     external: true,
-    source: 'models',
-    examples: [
-      { file: 'pythagoras_m21.gltf', label: 'M21',
-        note: 'Modules stacked along a single axis — the growth rule applied in one direction.' },
-      { file: 'pythagoras.obj',      label: 'M22',
-        note: 'A short run of solids snapped face to face, each rotated against the last.' },
-      { file: 'pe_model.obj',        label: 'PE MODEL',
-        note: 'Branching in more than one direction until the form closes on itself.' },
-    ],
+    /* A formation built module by module (assets/js/pe-build.js), in place of
+       the three cards: assets/models/build/<file>, made from the formation with
+       PE's engine, each module its own solid in the order it was placed. */
+    source: 'build',
+    build:  { file: 'build/tn.json', name: 'tn' },
+    examples: [],
   },
   {
     id:     'mirbreak',

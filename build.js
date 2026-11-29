@@ -140,6 +140,11 @@ function withSite(html, key) {
   const pg = (SITE_EDITS.pages || {})[key];
   const slots = key === 'index' && SITE_EDITS.slots && Object.keys(SITE_EDITS.slots).length ? SITE_EDITS.slots : null;
   if (!pg && !slots) return html;
+  /* A section's own colours (Studio's ◐ Colours chip): in the <head>, after the theme, so they show as the page loads. */
+  if (pg && pg.colors) {
+    const tags = THEME.colorTags(pg.colors);
+    if (tags) html = html.replace('</head>', tags + '</head>');
+  }
   /* Sections added in Studio are written into the page itself (assets/js/blocks.js), so they are
      served and indexed like any other copy; their stylesheet comes only with them. */
   if (pg && Array.isArray(pg.blocks) && pg.blocks.length) {
@@ -1002,9 +1007,29 @@ function projectSections(projects, artworks, prints) {
        heading — square, in the header row — rather than below in the
        three-up grid, so it skips ex-grid entirely. */
     const isImage = p.source === 'image';
+    const isBuild = p.source === 'build';
     const shot = isImage
       ? `\n    <div class="sec-shot"><img src="/assets/img/${p.examples[0].img}" alt="${attr(p.examples[0].alt)}" loading="lazy" decoding="async"></div>`
       : '';
+    /* A build project holds its title and words in the stage the formation
+       builds in (title top left, words bottom right; stacked round it on a
+       phone), its bar under the stage. */
+    if (isBuild) return `<!-- ── PROJECT · ${p.name.toUpperCase()} ── -->
+<section id="${attr(p.id)}" class="${side} proj-sec proj-build" style="--proj:${p.accent}">
+  <div class="model-rail" data-section="${attr(p.id)}">
+    <span class="rail-tick top">· · · ${attr(abbr)} ↑</span>
+    <span class="rail-tick bot">· · · ${attr(abbr)} ↓</span>
+  </div>
+${buildStage(p, `      <div class="sec-id pe-build-title">
+${mark.replace(/^ {6}/, '        ')}        <div class="sec-num">${String(i + 1).padStart(2, '0')} · ${attr(rest.join(' · ') || p.name)}</div>
+        <h2 class="sec-title">${attr(p.name)}</h2>
+        <div class="sec-role">${attr(p.role)}</div>
+      </div>`, `      <div class="sec-sub pe-build-words">${sub(attr(p.body))}</div>`)}<div class="proj-bar">
+    <div class="proj-meta">${meta}</div>
+    <span class="proj-status">${attr(sub(p.status))}</span>
+  </div>
+  <a href="${attr(p.href)}" class="btn primary proj-go"${rel}>${attr(p.cta)} &rarr;</a>
+</section>`;
     const grid = isImage ? '' : `  <div class="ex-grid">
 ${exampleCards(p, artworks, prints)}
   </div>
@@ -1032,6 +1057,29 @@ ${grid}  <a href="${attr(p.href)}" class="btn primary proj-go"${rel}>${attr(p.ct
   }).join('\n\n');
 }
 
+/** A project's formation, built module by module (assets/js/pe-build.js reads
+    the file), with the section's title and words in the stage it holds. */
+function buildStage(p, title, words) {
+  const data = JSON.parse(fs.readFileSync(path.join(ROOT, '/assets/models', p.build.file), 'utf8'));
+  const n = data.modules.length, pad = String(n).length;
+  /* The pin is the stage's height and two screens more: the stage holds the
+     view (position: sticky) while those two screens are scrolled, and the
+     scroll builds the formation. */
+  return `  <div class="pe-build-pin" style="--n:${n}">
+    <div class="pe-build" data-build="/assets/models/${attr(p.build.file)}">
+${title}
+      <div class="pe-build-view"><canvas class="pe-build-canvas" role="img" aria-label="The formation ${attr(p.build.name)}, built in ${attr(p.name)} module by module as the page is scrolled"></canvas></div>
+${words}
+      <div class="pe-build-hud">
+        <span class="pe-build-name">${attr(p.build.name)}</span>
+        <span class="pe-build-count"><b>${'0'.padStart(pad, '0')}</b> / ${n} modules</span>
+        <span class="pe-build-bar"><i></i></span>
+      </div>
+    </div>
+  </div>
+  `;
+}
+
 function checkProjects(projects, artworks, prints) {
   const problems = [];
   const ok = new Set(['var(--accent)', 'var(--mirror)', 'var(--earth)',
@@ -1046,10 +1094,13 @@ function checkProjects(projects, artworks, prints) {
     /* Three examples, each resolvable — except 'image', which shows one
        picture in place of the grid rather than three drawn/photographed ones. */
     const ex = p.examples || [];
-    const wantEx = p.source === 'image' ? 1 : 3;
+    const wantEx = p.source === 'image' ? 1 : p.source === 'build' ? 0 : 3;
     if (ex.length !== wantEx) problems.push(`${at}: needs exactly ${wantEx} example${wantEx === 1 ? '' : 's'}, has ${ex.length}`);
-    if (!['models', 'domes', 'artworks', 'prints', 'image'].includes(p.source)) {
-      problems.push(`${at}: source must be "models", "domes", "artworks", "prints" or "image"`);
+    if (p.source === 'build' && !(p.build && p.build.file && fs.existsSync(path.join(ROOT, '/assets/models', p.build.file)))) {
+      problems.push(`${at}: a build needs "build.file", a file in /assets/models`);
+    }
+    if (!['models', 'domes', 'artworks', 'prints', 'image', 'build'].includes(p.source)) {
+      problems.push(`${at}: source must be "models", "domes", "artworks", "prints", "image" or "build"`);
     } else ex.forEach((e, n) => {
       const where = `${at} example ${n + 1}`;
       if (p.source === 'models') {

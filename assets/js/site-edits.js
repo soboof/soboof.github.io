@@ -281,7 +281,8 @@
       const el = layerEl(k);
       if (!el) continue;
       if (getComputedStyle(el).position === 'static') { el.style.position = 'relative'; el.dataset.sbfZpos = '1'; }
-      el.style.zIndex = String(v);
+      /* Important: layering() sets every top-level section to z-index:auto!important, which an inline value alone loses to. */
+      el.style.setProperty('z-index', String(v), 'important');
       zDone.push(el);
       if (v < 0) for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) p.setAttribute('data-sbf-pass', '');
     }

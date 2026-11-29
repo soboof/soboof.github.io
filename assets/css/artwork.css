@@ -121,7 +121,9 @@ body.day .nav-link.pe:hover{background:rgba(30,122,69,.08)}
 .gallery-main{position:relative;width:100%;aspect-ratio:1/1.08;background:var(--manifest-bg);border:1px solid rgba(var(--accent-night-rgb),.35);border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 0 1px rgba(var(--accent-night-rgb),.06)}
 .gallery-main svg{width:68%;height:auto;display:block;opacity:.92;filter:drop-shadow(0 0 40px rgba(var(--accent-night-rgb),.25))}
 .gallery-main::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.08) 2px,rgba(0,0,0,.08) 3px)}
-.gallery-main img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.gallery-main img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+/* The whole photo shows (contain); the space it leaves is filled with a blurred copy of it. */
+.gallery-main::before{content:'';position:absolute;inset:-40px;background:var(--gm-photo,none) center/cover no-repeat;filter:blur(28px) brightness(.62);pointer-events:none}
 .gallery-main img[data-failed]{display:none}
 .gc{position:absolute;width:16px;height:16px;border-color:rgba(var(--accent-night-rgb),.5);z-index:3}
 .gc.tl{top:-1px;left:-1px;border-top:1px solid;border-left:1px solid}
@@ -387,3 +389,6 @@ body.day .model-ui-btn.off{border-color:rgba(var(--accent-day-rgb),.15) !importa
 .brand .brand-mark svg.brand-logo{width:38px;height:33px}
 .brand-type{font-size:13px}
 .brand-mark{gap:8px}
+
+/* Phone (2026-11-29): the day/night button 44px a side, as on the homepage. */
+@media(max-width:980px){#theme-toggle{width:44px;height:44px;border-radius:7px}}

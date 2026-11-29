@@ -192,5 +192,35 @@
       "sphenocorona_43.R",
       "squarepyramid_44.R"
     ]
+  },
+  {
+    "name": "Rose",
+    "file": "rose.gltf",
+    "clips": {
+      "idle": 2.6
+    },
+    "play": "idle",
+    "keyed": [],
+    "look": {
+      "head": "tetrahedron_46.L",
+      "neck": [
+        "tetrahedron_44",
+        "triangularprism_45.L"
+      ],
+      "eyes": []
+    },
+    "height": 67.636,
+    "radius": 16.705,
+    "base": [
+      -1.245,
+      0,
+      0.417
+    ],
+    "turn": 3.142,
+    "bones": 75,
+    "description": "A rose of polyhedra, from Pythagoras Engine.",
+    "link": "",
+    "from": "pythagorasengine.com",
+    "at": "2026-11-29T09:37:39.226Z"
   }
 ]

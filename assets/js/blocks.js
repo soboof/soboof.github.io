@@ -226,7 +226,8 @@
   }
   function sectionAttrs(b) {
     const bg = b.bg === 'surface' || b.bg === 'panel' ? `var(--${b.bg})` : colorCss(b.bg);
-    const st = [bg ? `--sbf-bg:${bg}` : '', b.z != null ? `z-index:${b.z}` : ''].filter(Boolean).join(';');
+    /* Important: with layers in use, site-edits.js sets every added section to z-index:auto!important. */
+    const st = [bg ? `--sbf-bg:${bg}` : '', b.z != null ? `z-index:${b.z}!important` : ''].filter(Boolean).join(';');
     /* One standing after an element of the page (not a section) is inline: it takes that place's width. */
     const inline = String(b.after).startsWith('el:') ? ' sbf-inline' : '';
     return { cls: `sbf-block w-${b.width} p-${b.pad}${bg ? ' has-bg' : ''}${inline}`, style: st };

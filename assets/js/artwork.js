@@ -26,6 +26,7 @@ function buildProduct() {
   img.alt = (P.alt || P.name) + ', main view';
   if (P.photos && P.photos.length) {
     img.src = P.photos[0];
+    galleryMain.style.setProperty('--gm-photo', `url("${P.photos[0]}")`);
   } else {
     img.setAttribute('data-failed', '1');
     galleryMain.insertAdjacentHTML('beforeend', P.gallerySvg);
@@ -116,7 +117,10 @@ document.addEventListener('DOMContentLoaded', () => {
     thumb.classList.add('active');
     if (PRODUCT.photos && PRODUCT.photos.length) {
       const idx = [...thumb.parentElement.children].indexOf(thumb);
-      if (PRODUCT.photos[idx]) document.getElementById('gallery-img').src = PRODUCT.photos[idx];
+      if (PRODUCT.photos[idx]) {
+        document.getElementById('gallery-img').src = PRODUCT.photos[idx];
+        document.querySelector('.gallery-main').style.setProperty('--gm-photo', `url("${PRODUCT.photos[idx]}")`);
+      }
     }
   });
 });
