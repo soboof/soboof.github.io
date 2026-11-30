@@ -621,3 +621,13 @@ body.day .nav-status{color:rgba(var(--accent-day-rgb),.35) !important}
 
 /* The logo (2026-11-29): the brush mark and the name, one drawing, in the bar. */
 .brand .brand-mark svg.brand-sig{width:auto;height:46px;margin:-4px 0}
+
+/* Phones (2026-11-30): the bar solid. On an iPhone, iOS 26 Safari paints the strip
+   above the bar (the status bar, round the notch) from the fixed bar's own
+   background, and the see-through glass (78% by night, 86% by day) let the
+   section scrolled past show there. The colour is the page's, so it still follows
+   day and night, and the day palette the bar takes over a light photograph.
+   The homepage keeps no bar while its logo is on the way up (html.intro-top wins). */
+@media(max-width:980px){
+  header{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
+}

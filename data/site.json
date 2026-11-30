@@ -104,8 +104,8 @@
       "sizePhone": 0.9,
       "look": "shaded",
       "solid": true,
-      "rotZ": -0.1396,
-      "speed": 0
+      "speed": 0,
+      "rotY": 1.8675
     },
     "contact": {
       "kind": "figure",

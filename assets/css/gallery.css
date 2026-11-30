@@ -477,3 +477,13 @@ body.day .cta-strip::before{background:linear-gradient(90deg,transparent,rgba(va
 
 /* Phone (2026-11-29): the day/night button 44px a side, as on the homepage. */
 @media(max-width:980px){#theme-toggle{width:44px;height:44px;border-radius:7px}}
+
+/* Phones (2026-11-30): the bar solid. On an iPhone, iOS 26 Safari paints the strip
+   above the bar (the status bar, round the notch) from the fixed bar's own
+   background, and the see-through glass (78% by night, 86% by day) let the
+   section scrolled past show there. The colour is the page's, so it still follows
+   day and night, and the day palette the bar takes over a light photograph.
+   The homepage keeps no bar while its logo is on the way up (html.intro-top wins). */
+@media(max-width:980px){
+  header{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
+}

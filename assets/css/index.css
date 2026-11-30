@@ -900,8 +900,12 @@ body{isolation:isolate}
 @media(max-width:980px){.hero-mark{--owl:clamp(220px,70vw,420px)}}
 /* The handwritten name in place of the set title (2026-11-28). */
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.hero-mark-name .hm-hand{letter-spacing:0;margin-right:0;line-height:0;color:var(--text);text-shadow:none;
-  filter:drop-shadow(0 2px 14px var(--bg)) drop-shadow(0 0 24px var(--bg))}
+/* No halo (2026-11-30). It was two drop-shadows in the page colour, there to lift the
+   name off the owl it once lay on; the owl is gone, so it only drew a cloud of page
+   colour. iOS Safari did not repaint that cloud when day and night swapped the page
+   colour (the mark is a layer of its own, moved by hero-intro.js), and it stood round
+   the logo as a box in the other theme's colour. */
+.hero-mark-name .hm-hand{letter-spacing:0;margin-right:0;line-height:0;color:var(--text);text-shadow:none;filter:none}
 .hm-hand-svg{display:block;width:calc(var(--owl) * 1.05);height:auto;overflow:visible}
 /* The owl textured (its colour still the accent: gold by night, purple by day),
    the handwriting yellow in both. 2026-11-28. */
@@ -1372,3 +1376,19 @@ header.bar-day{
 }
 header.bar-day .brand svg{filter:drop-shadow(0 1px 6px rgba(var(--accent-day-rgb),.4))}
 header.bar-day .nav-link.pe{border-color:rgba(var(--mirror-day-rgb),.4)}
+
+/* Phones (2026-11-30): the bar solid. On an iPhone, iOS 26 Safari paints the strip
+   above the bar (the status bar, round the notch) from the fixed bar's own
+   background, and the see-through glass (78% by night, 86% by day) let the
+   section scrolled past show there. The colour is the page's, so it still follows
+   day and night, and the day palette the bar takes over a light photograph.
+   The homepage keeps no bar while its logo is on the way up (html.intro-top wins). */
+@media(max-width:980px){
+  header{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+
+/* The cloud spacer between the hero and the projects (2026-11-30): Death Culture's
+   lino clouds, cut from print 05 in the plate's pink, which reads on both night and
+   day. In front of the 3D scene, as the sections are; it takes no clicks. */
+.cloud-spacer{position:relative;z-index:2;display:flex;justify-content:center;padding:clamp(48px,7vw,96px) 22px clamp(8px,2vw,24px);pointer-events:none}
+.cloud-spacer img{display:block;width:min(620px,84vw);height:auto;user-select:none;-webkit-user-select:none}
