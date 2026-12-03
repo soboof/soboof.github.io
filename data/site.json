@@ -2,6 +2,27 @@
   "v": 1,
   "pages": {
     "index": {
+      "blocks": [
+        {
+          "id": "b-clouds",
+          "after": "top",
+          "bg": "",
+          "width": "full",
+          "pad": "m",
+          "rows": [
+            {
+              "gap": "m",
+              "align": "start",
+              "cols": [
+                {
+                  "span": 12,
+                  "items": []
+                }
+              ]
+            }
+          ]
+        }
+      ],
       "layout": {
         "order": [
           "pythagoras-engine",
@@ -67,18 +88,19 @@
       "look": "chrome",
       "interact": "scroll",
       "view": "angle",
-      "size": 1.55,
+      "size": 1.26,
       "scrollTurn": "section",
       "turns": 1,
       "yaw": 1.95,
       "motion": "none",
       "stand": {
-        "x": 13,
+        "x": 3,
         "y": 93,
         "from": "left"
       },
       "redFaces": 1,
-      "color": "#46006b"
+      "color": "#b318fb",
+      "color2": "#d01916"
     },
     "death-culture": {
       "kind": "model",

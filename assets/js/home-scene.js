@@ -186,7 +186,7 @@
     return mirrorTex[tone];
   }
 
-  function chromeMatcap(hex, day) {
+  function chromeMatcap(hex, day, hex2) {
     const N = 256, cv = document.createElement('canvas');
     cv.width = cv.height = N;
     const g = cv.getContext('2d'), img = g.createImageData(N, N);
@@ -196,9 +196,18 @@
     const black = 0.2126 * C.r + 0.7152 * C.g + 0.0722 * C.b < 0.06;
     const W = new THREE.Color(day && !black ? DAY_SHINE : '#ffffff'), INK = new THREE.Color('#120a1f');
     const PINK = new THREE.Color(day ? DAY_PINK : '#ec4899'), GOLD = new THREE.Color('#f5c542');
+    /* A second colour (a slot's `color2`; 2026-12-03, Mirbreak's rose in its photograph's
+       pine green and pomegranate red) is the ground in place of the pink and gold: the
+       first colour deep, then the second deep, full, and catching the light. */
+    const H = hex2 && !black ? new THREE.Color(hex2) : null;
+    /* With two colours the sky keeps the first's hue (a pine green stays green, where
+       mixing it with white would grey it), lighter band by band. */
+    const hsl = C.getHSL({}), tone = l => new THREE.Color().setHSL(hsl.h, Math.max(hsl.s, 0.35), l);
     const sky = black ? [W, C.clone().lerp(W, 0.55), C.clone().lerp(W, 0.22), C.clone().lerp(W, 0.08)]
+      : H ? [W, tone(0.78), tone(0.55), tone(0.34)]
       : [W, C.clone().lerp(W, 0.78), C.clone().lerp(W, 0.5), C.clone().lerp(W, 0.22)];
     const ground = black ? [C.clone(), C.clone().lerp(W, 0.06), C.clone().lerp(W, 0.14), C.clone().lerp(W, 0.3)]
+      : H ? [C.clone().multiplyScalar(0.45), H.clone().multiplyScalar(0.62), H.clone(), H.clone().lerp(W, 0.35)]
       : [C.clone().multiplyScalar(0.45), C.clone().lerp(PINK, 0.6), PINK.clone().lerp(GOLD, 0.5), GOLD];
     for (let py = 0; py < N; py++) for (let px = 0; px < N; px++) {
       let x = (px + 0.5) / N * 2 - 1, y = 1 - (py + 0.5) / N * 2;
@@ -667,6 +676,38 @@
     return Math.min(1, Math.max(0, (window.innerHeight - r.top) / Math.max(1, r.height + window.innerHeight)));
   }
 
+  /* A slot that stands in a picture (`stand`) is not in its column: its rail (the
+     frame, its ticks, and Studio's ◈ 3D slot) goes round the model where it stands,
+     the feet's point at the middle of its foot, as tall as the model (4.6 of its
+     units) and half as wide (a model: as wide as tall). Where the picture is hidden,
+     or the rail is in the page's flow (a phone), the stylesheet places it as before.
+     Written only when it changes, so Studio's sliders move it as they are dragged. */
+  function placeStandRails() {
+    for (let i = 0; i < sections.length; i++) {
+      const { sectEl, railEl } = sections[i];
+      if (!railEl || !sectEl) continue;
+      const s = SLOTS[(ALL[i] || {}).id];
+      let box = '';
+      if (s && s.stand && !s.hidden && getComputedStyle(railEl).position === 'absolute') {
+        const pic = sectEl.querySelector(s.stand.sel || '.bd-img');
+        const pr = pic && pic.offsetParent !== null ? pic.getBoundingClientRect() : null;
+        const op = railEl.offsetParent;
+        if (pr && pr.width && op) {
+          const or = op.getBoundingClientRect();
+          const R = 2.3 * (ALL[i].scale || 1) * (s.size || 1) * Math.min(1, 0.42 + cam.aspect * 0.8) * window.innerHeight / visDims().visH;
+          const w = s.kind === 'figure' ? R : 2 * R;
+          const fx = pr.left + pr.width * ((s.stand.x ?? 50) / 100) - or.left - op.clientLeft;
+          const fy = pr.top + pr.height * ((s.stand.y ?? 90) / 100) - or.top - op.clientTop;
+          box = [fx - w / 2, fy - 2 * R, w, 2 * R].map(v => Math.round(v) + 'px').join(' ');
+        }
+      }
+      if ((railEl.dataset.sbfStand || '') === box) continue;
+      const [left, top, width, height] = box ? box.split(' ') : ['', '', '', ''];
+      Object.assign(railEl.style, { left, top, width, height, right: box ? 'auto' : '', bottom: box ? 'auto' : '' });
+      if (box) railEl.dataset.sbfStand = box; else delete railEl.dataset.sbfStand;
+    }
+  }
+
   /** Four planes keeping a drawing inside a slot's column as the camera sees it. */
   const clipPlanes = [0, 1, 2, 3].map(() => new THREE.Plane());
   function setClipPlanes(railEl) {
@@ -860,6 +901,7 @@
     const isDay = document.body.classList.contains('day');
     /* Sections added in Studio come and go while it edits: look for their slots again now and then. */
     if (++frames % 30 === 0) sections = getSections();
+    placeStandRails();
     const idx = activeIndex();
     const baseTgt = ALL[idx] || STATES[0];
     /* A slot deleted in Studio (its column gone) plays nothing. */
@@ -1013,11 +1055,11 @@
         const mPop = mlook === 'pop', mChrome = mlook === 'chrome', mInk = mPop || mChrome;
         if (mInk && t.mesh && !t.ink) dressModel(t);
         if (mChrome) {
-          const key = tgt.hex + (isDay ? '|day' : '');
+          const key = tgt.hex + '|' + ((s && s.color2) || '') + (isDay ? '|day' : '');
           if (t.chromeKey !== key) {
             t.chromeKey = key;
             if (t.chromeMat.matcap) t.chromeMat.matcap.dispose();
-            t.chromeMat.matcap = chromeMatcap(tgt.hex, isDay);
+            t.chromeMat.matcap = chromeMatcap(tgt.hex, isDay, s && s.color2);
             t.chromeMat.needsUpdate = true;
           }
         }
@@ -1145,12 +1187,12 @@
           t.mirrorMat.userData.seamOn.value = s && s.seams ? 1 : 0;
         }
         if (chrome) {
-          const day = isDay, key = ((s && s.color) || '#7c3aed') + (day ? '|day' : '');
+          const day = isDay, key = ((s && s.color) || '#7c3aed') + '|' + ((s && s.color2) || '') + (day ? '|day' : '');
           if (t.chromeKey !== key) {
             t.chromeKey = key;
             if (!t.chromeMat) t.chromeMat = new THREE.MeshMatcapMaterial({ side: THREE.DoubleSide, skinning: true });
             if (t.chromeMat.matcap) t.chromeMat.matcap.dispose();
-            t.chromeMat.matcap = chromeMatcap((s && s.color) || '#7c3aed', day);
+            t.chromeMat.matcap = chromeMatcap((s && s.color) || '#7c3aed', day, s && s.color2);
             t.chromeMat.needsUpdate = true;
           }
         }

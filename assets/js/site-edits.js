@@ -9,6 +9,8 @@
      layout  sections moved or hidden, which side a section's 3D slot is on,
              and how many columns a grid of cards has;
      cards   a card's place in its grid, its size, or that it is hidden;
+     pos     an element's text alignment, a move, and its edges lined up with
+             another's (applyPos);
      text    words that could not be found exactly once in a source;
      img     the same, for a picture.
 
@@ -225,6 +227,7 @@
     applyDel(p.del);
     applySpan(p.span);
     applyZ(p.z);
+    applyPos(p.pos);
     /* An added section, or something in one, may carry a layer of its own (assets/js/blocks.js). */
     if (document.querySelector('section.sbf-block[style*="z-index"], .sbf-block [style*="z-index"]')) layering(true);
   }
@@ -347,6 +350,108 @@
     }
   }
 
+  /* ── where things stand: aligned, moved, lined up (2026-12-03) ──────────────
+     `pos` (by an element's key: words t:, a picture i:, a card c:):
+       ta      its words' alignment: left, center, right or justify;
+       dx, dy  moved that many px (Studio's nudge or drag);
+       ax      one of its edges (e: left, center, right) lined up with the same
+               edge of another element (to: its key) or of the page's margins
+               (to: 'margin');
+       ay      the same up and down (e: top, middle, bottom; to: a key);
+       phone   moved and lined up on a phone too. Under 981px the page is one
+               column and things stand elsewhere, so by default only the text
+               alignment holds there.
+     A move or a line-up is a shift (the `translate` property, added to any the
+     element has of its own), so nothing around it moves. Line-ups are measured
+     again whenever the page's size or layout changes, so they hold at every
+     width. On an axis that is lined up, a move is not used. */
+  const KEY_POS = /^(t|i|c):[A-Za-z0-9_.:-]{1,80}$/;
+  const POS_X = ['left', 'center', 'right'], POS_Y = ['top', 'middle', 'bottom'];
+  const PX = v => (typeof v === 'number' && isFinite(v) ? Math.round(Math.min(3000, Math.max(-3000, v))) : 0);
+  function cleanPos(v) {
+    if (!v || typeof v !== 'object') return null;
+    const line = (l, edges) => (l && edges.includes(l.e) && (l.to === 'margin' && edges === POS_X || KEY_POS.test(String(l.to))) ? { e: l.e, to: String(l.to) } : null);
+    const o = {};
+    if (['left', 'center', 'right', 'justify'].includes(v.ta)) o.ta = v.ta;
+    if (PX(v.dx)) o.dx = PX(v.dx);
+    if (PX(v.dy)) o.dy = PX(v.dy);
+    const ax = line(v.ax, POS_X), ay = line(v.ay, POS_Y);
+    if (ax) o.ax = ax;
+    if (ay) o.ay = ay;
+    if (v.phone && (o.dx || o.dy || ax || ay)) o.phone = true;
+    return Object.keys(o).length ? o : null;
+  }
+  /** The page's margins: the edges of the sections' content (1280px wide at most, 28px in; 22px on a phone). */
+  function margins() {
+    const w = document.documentElement.clientWidth;
+    const m = w <= 980 ? 22 : Math.max(0, (w - 1280) / 2) + 28;
+    return { left: m, right: w - m, top: 0, bottom: 0 };
+  }
+  const edgeAt = (r, e) => (e === 'left' ? r.left : e === 'right' ? r.right : e === 'center' ? (r.left + r.right) / 2
+    : e === 'top' ? r.top : e === 'bottom' ? r.bottom : (r.top + r.bottom) / 2);
+  /** A translate value's two parts (they may hold calc()s), or 0px 0px. */
+  function parts(t) {
+    if (!t || t === 'none') return ['0px', '0px'];
+    const out = []; let depth = 0, cur = '';
+    for (const ch of t) { if (ch === '(') depth++; if (ch === ')') depth--; if (ch === ' ' && !depth) { if (cur) out.push(cur); cur = ''; } else cur += ch; }
+    if (cur) out.push(cur);
+    return [out[0] || '0px', out[1] || '0px'];
+  }
+  /* A shift is set with the element's transitions off for that moment: a site's `transition: all`
+     (the buttons have one) would otherwise animate every shift, and be read back half way. */
+  function still(el, fn) {
+    const tr = el.style.transition;
+    el.style.transition = 'none';
+    fn();
+    void getComputedStyle(el).translate;   // settled with no transition, so turning them back on starts none
+    el.style.transition = tr;
+  }
+  let posDone = [], posMoved = [];
+  function applyPos(pos) {
+    for (const d of posDone) { still(d.el, () => { d.el.style.translate = d.was; }); d.el.style.textAlign = d.taWas; }
+    posDone = []; posMoved = [];
+    for (const [k, raw] of Object.entries(pos || {})) {
+      const v = KEY_POS.test(k) && cleanPos(raw);
+      const el = v && layerEl(k);
+      if (!el) continue;
+      const d = { key: k, el, v, was: el.style.translate, taWas: el.style.textAlign };
+      if (v.ta) el.style.textAlign = v.ta;
+      posDone.push(d);
+      if (v.dx || v.dy || v.ax || v.ay) posMoved.push(d);
+    }
+    placePos();
+  }
+  /** Shift each moved or lined-up element: twice round, so one lined up with another that moves lands where that one went. */
+  function placePos() {
+    if (!posMoved.length) return;
+    const phone = document.documentElement.clientWidth <= 980;
+    const target = (l, self) => {
+      if (l.to === 'margin') return margins();
+      const t = layerEl(l.to), r = t && t !== self && t.isConnected ? t.getBoundingClientRect() : null;
+      return r && (r.width || r.height) ? r : null;
+    };
+    for (let pass = 0; pass < 2; pass++) for (const d of posMoved) still(d.el, () => {
+      d.el.style.translate = d.was;
+      const v = d.v;
+      if (phone && !v.phone) return;
+      const [bx, by] = parts(getComputedStyle(d.el).translate);
+      const me = d.el.getBoundingClientRect();
+      let sx = v.dx || 0, sy = v.dy || 0;
+      if (v.ax) { const r = target(v.ax, d.el); if (r) sx = edgeAt(r, v.ax.e) - edgeAt(me, v.ax.e); }
+      if (v.ay) { const r = target(v.ay, d.el); if (r) sy = edgeAt(r, v.ay.e) - edgeAt(me, v.ay.e); }
+      if (Math.abs(sx) < 0.25 && Math.abs(sy) < 0.25) return;
+      d.el.style.translate = `calc(${bx} + ${sx.toFixed(2)}px) calc(${by} + ${sy.toFixed(2)}px)`;
+    });
+  }
+  /* Measured again when the page's size or layout changes (pictures and fonts coming in, the
+     window resized, Studio's layout): a shift changes no size, so this never sets itself off. */
+  let posQueued = false;
+  const queuePos = () => { if (posQueued || !posMoved.length) return; posQueued = true; requestAnimationFrame(() => { posQueued = false; placePos(); }); };
+  window.addEventListener('resize', queuePos);
+  window.addEventListener('load', queuePos);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(queuePos);
+  if (window.ResizeObserver) new ResizeObserver(queuePos).observe(document.body);
+
   function read() {
     try { const el = document.getElementById('sbf-site'); return el ? JSON.parse(el.textContent) : null; } catch (e) { return null; }
   }
@@ -354,5 +459,5 @@
   index();
   if (site.page && Object.keys(site.page).length) apply(site.page);
 
-  window.SBF = { hash, cleanHtml, cleanSrc, index, apply, applyText, applyCards, applyLayout, applyZ, applyDel, applySpan, layering, layerEl, placeBlocks, site };
+  window.SBF = { hash, cleanHtml, cleanSrc, index, apply, applyText, applyCards, applyLayout, applyZ, applyDel, applySpan, applyPos, placePos, cleanPos, margins, edgeAt, layering, layerEl, placeBlocks, site };
 })();

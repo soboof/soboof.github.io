@@ -3,7 +3,8 @@
 
    Studio's page editor can add sections of its own to a page, built on a
    grid: a section holds rows, a row holds columns on a 12-column grid, and a
-   column holds items, each a heading, words, a card or a picture. They are
+   column holds items, each a heading, words, a card, a picture, a button, a
+   3D slot or a spacer (room between sections, a picture in it or none). They are
    kept per page in data/site.json (`blocks`), and this file turns them into
    HTML in three places, so what is edited is exactly what is published:
 
@@ -40,6 +41,10 @@
   /** The ids a 3D slot in an added section can take (the slot's settings are kept under it, as a section's are under its id). */
   const SLOT_IDS = ['added-1', 'added-2', 'added-3'];
   const str = (v, max) => String(v == null ? '' : v).slice(0, max || LIMITS.line);
+  /** A whole number from lo to hi, or `d`. */
+  const num = (v, lo, hi, d) => (typeof v === 'number' && isFinite(v) ? Math.round(Math.min(hi, Math.max(lo, v))) : d);
+  /** A spacer's picture as built: Death Culture's lino clouds (the homepage's, under its hero). */
+  const CLOUDS = '/assets/img/death-culture/dc-clouds.png';
 
   /** A colour: '' (the theme's), a theme colour by name, or a #rrggbb picked by hand. */
   /** A layer: a whole number from -10 (behind the 3D models) to 10 (in front), or none (as built). */
@@ -136,6 +141,11 @@
         /* A 3D slot the homepage's model docks in, as it does in a section's own rail. */
         if (!SLOT_IDS.includes(it.id)) return null;
         return { t: 'slot', id: it.id, h: pick(it.h, ['s', 'm', 'l'], 'm'), ...base };
+      case 'spacer':
+        /* Room between sections, a picture in it or none (2026-12-03; the homepage's lino
+           clouds): the picture at most `w` px across, `above` and `below` it in px. */
+        return { t: 'spacer', src: cleanSrc(it.src), alt: str(it.alt, 160), w: num(it.w, 40, 1600, 620),
+          above: num(it.above, 0, 400, 40), below: num(it.below, 0, 400, 40), ...base };
       default: return null;
     }
   }
@@ -154,7 +164,7 @@
       id: b.id,
       /* After a section's id, another added section's, 'top', 'end', or one element of the page ("el:<its key>"). */
       after: /^(top|end|[A-Za-z][\w-]{0,60}|el:[tic]:[A-Za-z0-9_.-]{1,40})$/.test(String(b.after || '')) ? String(b.after) : 'end',
-      bg, width: pick(b.width, ['site', 'narrow', 'wide', 'full'], 'site'), pad: pick(b.pad, ['s', 'm', 'l'], 'm'),
+      bg, width: pick(b.width, ['site', 'narrow', 'wide', 'full'], 'site'), pad: pick(b.pad, ['none', 's', 'm', 'l'], 'm'),
       ...(b.hidden ? { hidden: true } : {}),
       ...(cleanZ(b.z) != null ? { z: b.z } : {}),
       rows,
@@ -209,6 +219,12 @@
     if (it.t === 'slot') {
       return `<div class="sbf-item sbf-slot h-${it.h}"${pos} data-sbf-slot="${esc(it.id)}"${style(zs)}>${edit ? '<span class="sbf-slot-tag">◈ 3D slot</span>' : ''}</div>`;
     }
+    if (it.t === 'spacer') {
+      const img = it.src ? `<img src="${esc(it.src)}" alt="${esc(it.alt)}" loading="lazy" decoding="async" style="width:min(${it.w}px,84vw)">`
+        : edit ? '<span class="sbf-spacer-tag">Spacer</span>' : '';
+      const side = { left: 'flex-start', right: 'flex-end' }[it.align] || '';
+      return `<div class="sbf-item sbf-spacer"${pos}${style([['padding-top', it.above + 'px'], ['padding-bottom', it.below + 'px'], ['justify-content', side], ...zs])}>${img}</div>`;
+    }
     if (it.t === 'image') {
       if (!it.src && !edit) return '';
       const img = it.src ? `<img src="${esc(it.src)}" alt="${esc(it.alt)}" loading="lazy"${style([['object-fit', it.fit], ['aspect-ratio', it.ratio]])}>` : '<div class="sbf-img-empty">Picture</div>';
@@ -230,7 +246,10 @@
     const st = [bg ? `--sbf-bg:${bg}` : '', b.z != null ? `z-index:${b.z}!important` : ''].filter(Boolean).join(';');
     /* One standing after an element of the page (not a section) is inline: it takes that place's width. */
     const inline = String(b.after).startsWith('el:') ? ' sbf-inline' : '';
-    return { cls: `sbf-block w-${b.width} p-${b.pad}${bg ? ' has-bg' : ''}${inline}`, style: st };
+    /* A section of spacers only: the page's next section starts close under it (index.css). */
+    const items = b.rows.flatMap(r => r.cols.flatMap(c => c.items));
+    const spacer = items.length && items.every(it => it.t === 'spacer') ? ' is-spacer' : '';
+    return { cls: `sbf-block w-${b.width} p-${b.pad}${bg ? ' has-bg' : ''}${inline}${spacer}`, style: st };
   }
   /** A whole section, as it is written into the page. */
   function render(b, edit) {
@@ -289,6 +308,7 @@
     card: () => ({ t: 'card', title: 'Card title', html: 'A line or two about it.', img: '', alt: '', shape: 'square', href: '', style: '', kicker: '', align: '', color: '' }),
     image: () => ({ t: 'image', src: '', alt: '', caption: '', ratio: '', fit: 'cover', radius: '', href: '', align: '', color: '' }),
     button: () => ({ t: 'button', label: 'A button', href: '', style: 'filled', size: 'm', align: '', color: '' }),
+    spacer: () => ({ t: 'spacer', src: CLOUDS, alt: '', w: 620, above: 40, below: 40, align: '', color: '' }),
   };
   const newSlot = id => ({ t: 'slot', id, h: 'm', align: '', color: '' });
   /** The slot ids sections already use, and the next one free (null when all three are taken). */
@@ -305,10 +325,14 @@
     'Three cards': () => [[4, [NEW.card()]], [4, [NEW.card()]], [4, [NEW.card()]]],
     'Picture and words': () => [[6, [NEW.image()]], [6, [NEW.heading(), NEW.text()]]],
     'Empty row': () => [[12, []]],
+    'Spacer': () => [[12, [NEW.spacer()]]],
   };
+  /** A starter's section, where it is not the usual one: a spacer runs the full width, its room its own. */
+  const STARTER_SECTION = { Spacer: { width: 'full', pad: 'none' } };
   function newBlock(after, starter) {
     const cols = (STARTERS[starter] || STARTERS['Heading and words'])();
-    return { id: newId(), after: after || 'end', bg: '', width: 'site', pad: 'm', rows: [{ gap: 'm', align: 'start', cols: cols.map(([span, items]) => ({ span, items })) }] };
+    return { id: newId(), after: after || 'end', bg: '', width: 'site', pad: 'm', ...(STARTER_SECTION[starter] || {}),
+      rows: [{ gap: 'm', align: 'start', cols: cols.map(([span, items]) => ({ span, items })) }] };
   }
 
   return { cleanZ, TOKENS, TOKEN_NAMES, LAYOUTS, STARTERS, NEW, LIMITS, cleanHtml, cleanSrc, cleanHref, cleanColor, colorCss, cleanItem, cleanBlock, cleanBlocks,

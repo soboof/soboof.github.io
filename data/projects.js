@@ -102,8 +102,9 @@ module.exports = [
                    edges need be true: the title ends inside it. */
                 front: 'polygon(20.65% 16.8%, 29.9% 16.58%, 29.5% 28.88%, 20.4% 28.88%, 20.5% 22.5%)',
                 /* Where the words stand, in % of the photo: the title block's right end and top;
-                   the paragraph's left, top and width (on the floor right of the pomegranate). */
-                place: { tx: 43, ty: 5, gy: 19, wx: 68, wy: 70, ww: 27 } },
+                   the paragraph's left (on the floor right of the pomegranate, running on to the
+                   page's right margin); and the line the paragraph's foot and the button's sit on. */
+                place: { tx: 43, ty: 5, wx: 68, by: 88 } },
     examples: [
       { slug: 'space-fox' },
       { slug: 'simorgh-phoenix' },

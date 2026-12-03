@@ -1205,7 +1205,7 @@ body.day .hero-mark-owl path,body.day .hero-mark-owl circle{fill:rgb(var(--accen
    the 3D scene, the words and the cut-out over it. */
 section.proj-backdrop{
   --px:max(28px,calc((100vw - 1280px) / 2 + 28px));
-  --art-w:min(90vw,1180px);
+  --art-w:min(72vw,960px);                       /* 2026-12-03: was min(90vw,1180px) */
   --art-h:calc(var(--art-w) * .6665);
   --art-b:190px;                                 /* the photo's bottom, up from the section's */
   --fx:calc(50% - var(--art-w) / 2);              /* the photo's left */
@@ -1231,30 +1231,34 @@ section.proj-backdrop > .model-rail{right:var(--px);top:var(--edge);bottom:var(-
 .proj-backdrop .bd-front{z-index:3;pointer-events:none}
 /* The words on the picture. */
 section.proj-backdrop > .sec-head{position:static;margin:0}
-/* The name (and its eyebrow) by its right end and top (--bd-tx, --bd-ty); the
-   line under it and the tags on the wall at the left, at --bd-gy. */
-.proj-backdrop .sec-id{position:static}
-.proj-backdrop .bd-title{
-  position:absolute;z-index:2;
+/* The name (and its eyebrow) by its right end and top (--bd-tx, --bd-ty), the
+   line under it and the tags right under the name, from its left edge
+   (2026-12-03: they stood on the wall at the left, at --bd-gy, no longer read).
+   The tags take the name's width and never widen it, so its right end stays put.
+   The name passes behind the cut-out (.bd-front, 3); the line, the tags and the
+   button in front. */
+.proj-backdrop .sec-id{
+  position:absolute;
   right:calc(100% - var(--fx) - var(--art-w) * var(--bd-tx) / 100);
   top:calc(var(--fy) + var(--art-h) * var(--bd-ty) / 100);
 }
-.proj-backdrop .bd-tags{
-  position:absolute;z-index:2;left:var(--px);max-width:calc(var(--fx) + var(--art-w) * .2 - var(--px));
-  top:calc(var(--fy) + var(--art-h) * var(--bd-gy, 19) / 100);
-}
+.proj-backdrop .bd-title{position:relative;z-index:2}
+.proj-backdrop .bd-tags{position:relative;z-index:4;width:0;min-width:100%;margin-top:calc(var(--art-w) * .012)}
+/* The button from the name's left edge, its foot on the paragraph's foot (--bd-by). */
+.proj-backdrop .sec-id > .proj-go{position:absolute;z-index:4;left:0;margin:0;
+  top:calc(var(--art-h) * (var(--bd-by, 88) - var(--bd-ty, 5)) / 100);translate:0 -100%}
 /* As large as the room between the page margin and where it ends behind the statue allows (the word is about 5 of its own heights wide). */
 .proj-backdrop .sec-title{white-space:nowrap;line-height:.95;
   font-size:min(calc(var(--art-w) * .068),calc((50vw - var(--art-w) / 2 + var(--art-w) * var(--bd-tx) / 100 - var(--px)) / 5.1))}
 .proj-backdrop .sec-role{margin-top:0}
 .proj-backdrop .proj-bar{margin:calc(var(--art-w) * .014) 0 0;padding:0;border:0;justify-content:flex-start}
+/* The paragraph from its left (--bd-wx) to the page's right margin, its foot on --bd-by
+   (2026-12-03: it had its top at --bd-wy and a width, --bd-ww, of the photo). */
 .proj-backdrop .sec-sub{
   position:absolute;z-index:2;max-width:none;
-  left:calc(var(--fx) + var(--art-w) * var(--bd-wx) / 100);
-  top:calc(var(--fy) + var(--art-h) * var(--bd-wy) / 100);
-  width:calc(var(--art-w) * var(--bd-ww) / 100);
+  left:calc(var(--fx) + var(--art-w) * var(--bd-wx) / 100);right:var(--px);
+  top:calc(var(--fy) + var(--art-h) * var(--bd-by, 88) / 100);translate:0 -100%;
 }
-section.proj-backdrop > .proj-go{position:absolute;z-index:2;left:var(--px);bottom:calc(var(--edge) + 10px);margin:0}
 /* The joins: the page's ground, cut with a dry brush. */
 .proj-backdrop .bd-art::before,.proj-backdrop .bd-art::after{
   content:'';position:absolute;left:-2px;right:-2px;height:var(--edge);z-index:1;background:var(--bg);
@@ -1282,8 +1286,12 @@ body.day .proj-backdrop .sec-num,body.day .proj-backdrop .proj-status{color:var(
   }
   section.proj-backdrop > .model-rail{order:1;top:auto;bottom:auto}
   section.proj-backdrop > .sec-head{display:contents}
-  .proj-backdrop .sec-id{order:2;position:static;margin-top:18px}
+  /* The title block opened into the column, so its button can come after the photograph. */
+  .proj-backdrop .sec-id{display:contents}
+  .proj-backdrop .sec-id > *{order:2}
+  .proj-backdrop .bd-title{margin-top:18px}
   .proj-backdrop .bd-title,.proj-backdrop .bd-tags{position:static;max-width:none}
+  .proj-backdrop .bd-tags{width:auto;min-width:0;margin-top:0}
   .proj-backdrop .sec-title{font-size:clamp(38px,11vw,52px)}
   .proj-backdrop .bd-img{display:none}
   .proj-backdrop .bd-front{
@@ -1292,8 +1300,8 @@ body.day .proj-backdrop .sec-num,body.day .proj-backdrop .proj-status{color:var(
     -webkit-mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 90%,transparent);
     mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 90%,transparent);
   }
-  section.proj-backdrop > .proj-go{order:4;position:static;align-self:flex-start;margin-top:4px}
-  .proj-backdrop .sec-sub{order:5;position:static;width:auto;margin-top:22px}
+  .proj-backdrop .sec-id > .proj-go{order:4;position:static;align-self:flex-start;margin:4px 0 0;translate:none}
+  .proj-backdrop .sec-sub{order:5;position:static;width:auto;margin-top:22px;translate:none}
 }
 
 /* ── DEATH CULTURE AS A PLATE (2026-11-29) ──
@@ -1387,8 +1395,9 @@ header.bar-day .nav-link.pe{border-color:rgba(var(--mirror-day-rgb),.4)}
   header{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
 }
 
-/* The cloud spacer between the hero and the projects (2026-11-30): Death Culture's
-   lino clouds, cut from print 05 in the plate's pink, which reads on both night and
-   day. In front of the 3D scene, as the sections are; it takes no clicks. */
-.cloud-spacer{position:relative;z-index:2;display:flex;justify-content:center;padding:clamp(48px,7vw,96px) 22px clamp(8px,2vw,24px);pointer-events:none}
-.cloud-spacer img{display:block;width:min(620px,84vw);height:auto;user-select:none;-webkit-user-select:none}
+/* Spacers (2026-12-03): room between sections, added and set in Studio (a section of
+   spacers only, assets/js/blocks.js; the lino clouds under the hero are one). The
+   section after one starts close under it (its rail with it), so the spacer's own
+   room below is the gap; a section's full 80px on top of it was too much empty ground. */
+.sbf-block.is-spacer + section:not(.proj-backdrop):not(.sbf-block){padding-top:24px}
+.sbf-block.is-spacer + section:not(.proj-backdrop):not(.sbf-block) > .model-rail{top:24px}

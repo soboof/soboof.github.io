@@ -1062,6 +1062,8 @@ ${bd.front ? `  <img class="bd-front" src="/assets/img/${attr(bd.img)}" alt="" a
        title's right end and top, the paragraph's left, top and width. */
     const place = isBackdrop && bd.place
       ? Object.entries(bd.place).map(([k, v]) => `;--bd-${k}:${Number(v)}`).join('') : '';
+    /* Its button; a backdrop's stands in its title block, under the tags (2026-12-03). */
+    const go = ind => `${ind}<a href="${attr(p.href)}" class="btn primary proj-go"${rel}>${attr(p.cta)} &rarr;</a>\n`;
     /* The tags and count; a backdrop keeps them under its title. */
     const bar = ind => `${ind}<div class="proj-bar">
 ${ind}  <div class="proj-meta">${meta}</div>
@@ -1104,11 +1106,10 @@ ${art}${inHead ? '' : rail('  ')}${pl ? plate : `  <div class="sec-head${isImage
 ${mark}${isBackdrop ? '      <div class="bd-title">\n' : ''}      <div class="sec-num">${String(i + 1).padStart(2, '0')} · ${attr(rest.join(' · ') || p.name)}</div>
       <h2 class="sec-title">${attr(p.name)}</h2>
 ${isBackdrop ? '      </div>\n      <div class="bd-tags">\n' : ''}      <div class="sec-role">${attr(p.role)}</div>
-${isBackdrop ? bar('      ') + '      </div>\n' : ''}    </div>
+${isBackdrop ? bar('      ') + '      </div>\n' + go('      ') : ''}    </div>
 ${inHead ? rail('    ') : ''}    <div class="sec-sub">${sub(attr(p.body))}</div>${inHead ? '' : shot}
   </div>
-`}${isBackdrop ? '' : bar('  ')}${grid}  <a href="${attr(p.href)}" class="btn primary proj-go"${rel}>${attr(p.cta)} &rarr;</a>
-</section>`;
+`}${isBackdrop ? '' : bar('  ')}${grid}${isBackdrop ? '' : go('  ')}</section>`;
   }).join('\n\n');
 }
 

@@ -109,6 +109,15 @@ a.sbf-card:hover .sbf-card-media img{transform:scale(1.04);transition:transform 
 }
 .sbf-editing .sbf-slot{pointer-events:auto;cursor:pointer;outline:1px dashed var(--accent);outline-offset:-1px}
 
+/* A spacer (2026-12-03): room between sections, its own above and below it (inline),
+   a picture in it or none, centred unless aligned. It takes no clicks on the page; while
+   editing it does, framed, and an empty one shows its name. Its section has no room of its own (p-none). */
+.sbf-block.p-none{padding-top:0;padding-bottom:0}
+.sbf-spacer{display:flex;justify-content:center;pointer-events:none}
+.sbf-spacer img{display:block;max-width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.sbf-editing .sbf-spacer{pointer-events:auto;cursor:pointer;outline:1px dashed var(--border);outline-offset:-1px;min-height:28px;align-items:center}
+.sbf-spacer-tag{font-family:var(--ff-m, 'DM Mono', monospace);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+
 /* A section standing after an element of the page sits in its place: its width, a full row of a grid, a whole line of a row of buttons. */
 .sbf-block.sbf-inline{max-width:none;width:100%;margin:0;padding-left:0;padding-right:0;grid-column:1 / -1;flex:1 1 100%}
 .sbf-block.sbf-inline.p-s{padding-top:16px;padding-bottom:16px}
