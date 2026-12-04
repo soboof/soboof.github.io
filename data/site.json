@@ -91,6 +91,122 @@
           "dy": -319
         }
       }
+    },
+    "printing-lab": {
+      "layout": {
+        "order": [
+          "prints",
+          "statement",
+          "kiosk"
+        ]
+      },
+      "blocks": [
+        {
+          "id": "b-96coq2c",
+          "after": "top",
+          "bg": "",
+          "width": "site",
+          "pad": "m",
+          "rows": [
+            {
+              "gap": "m",
+              "align": "start",
+              "cols": [
+                {
+                  "span": 4,
+                  "items": [
+                    {
+                      "t": "heading",
+                      "html": "The <span class=\"accent\"><span class=\"accent\"><span class=\"accent\"><span class=\"accent\"><span class=\"accent\">high-contrast </span></span></span></span></span>other",
+                      "level": 2,
+                      "size": "",
+                      "kicker": "",
+                      "align": "",
+                      "color": "text"
+                    },
+                    {
+                      "t": "text",
+                      "html": "A role forced onto minorities in polarised societies, and especially under totalitarian regimes, which survive by alienating them.",
+                      "size": "",
+                      "align": "",
+                      "color": "muted"
+                    },
+                    {
+                      "t": "text",
+                      "html": "<strong>Body bags of cedars</strong>",
+                      "size": "l",
+                      "align": "",
+                      "color": "accent"
+                    },
+                    {
+                      "t": "text",
+                      "html": "After footage from Iran showing protesters lying in the street in black body bags. The cedar, the mourning tree of Persian gardens and gravestones, carries that shape.",
+                      "size": "",
+                      "align": "",
+                      "color": "muted"
+                    }
+                  ]
+                },
+                {
+                  "span": 8,
+                  "items": [
+                    {
+                      "t": "heading",
+                      "html": "Artist <span class=\"accent\">statement</span>",
+                      "level": 4,
+                      "size": "m",
+                      "kicker": "",
+                      "align": "",
+                      "color": ""
+                    },
+                    {
+                      "t": "text",
+                      "html": "Beyond the fog of propaganda lie body bags of cedars, mountains filled with missiles, and birds carrying instruments of war; everything here smells like death.How ordinary human can be able to strive for death of the high-contrast other, and justify it.<br>in the our current societies surrounded less or more by the fog of propaganda, we need constantly ask from ourselves are we seeing the world around us or maybe part of it black and white.<br>This project tries to engage participance with paint, papers and Lino stamps on a sheard table to make spaces for an artistic, social-human interaction and conversation as a way out of totalitarianism.",
+                      "size": "l",
+                      "align": "",
+                      "color": "red"
+                    },
+                    {
+                      "t": "text",
+                      "html": "",
+                      "size": "",
+                      "align": "",
+                      "color": ""
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "del": [
+        "t:1j6w7cj",
+        "t:1swg4x0",
+        "t:hy0z3u",
+        "t:1e1xm4i",
+        "t:1n0y473",
+        "t:8k6n6r",
+        "t:1hk38fw",
+        "t:1ckfovr",
+        "t:1kdv18p"
+      ],
+      "pos": {
+        "t:1kdv18p": {
+          "dy": 7
+        },
+        "t:1ckfovr": {
+          "dx": 361,
+          "dy": -111
+        },
+        "t:1j6w7cj": {
+          "dx": -351,
+          "dy": -6
+        },
+        "t:x2mry2": {
+          "dy": -62
+        }
+      }
     }
   },
   "slots": {
