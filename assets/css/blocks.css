@@ -118,6 +118,60 @@ a.sbf-card:hover .sbf-card-media img{transform:scale(1.04);transition:transform 
 .sbf-editing .sbf-spacer{pointer-events:auto;cursor:pointer;outline:1px dashed var(--border);outline-offset:-1px;min-height:28px;align-items:center}
 .sbf-spacer-tag{font-family:var(--ff-m, 'DM Mono', monospace);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
 
+/* A feature (2026-12-04): a picture on a band, as Death Culture's plate (index.css .dc-plate).
+   The picture hangs through a band (the gold printed from a block, a picture of its own, or a
+   plain colour), the name set on the band, the quote on its other end. Every size is a share
+   of the feature's own width (cqw), so it holds together at any width; a narrow one stacks as
+   the phone plate does, the quote after it as words. Flipped, it reads the other way round. */
+.sbf-feature{position:relative;container-type:inline-size;--ink:#17150f;--ink-soft:rgba(23,21,15,.75);--hl:#8a2a1f}
+.sbf-feature.ink-light{--ink:#f3ecdc;--ink-soft:rgba(243,236,220,.78);--hl:#e8c547}
+.sbf-feature-plate{position:relative;aspect-ratio:100 / 60}
+.sbf-feature-band{position:absolute;left:0;right:0;top:9cqw;width:100%;height:21cqw;object-fit:fill;pointer-events:none;user-select:none;-webkit-user-select:none}
+.sbf-feature-band.is-plain{background:var(--band, var(--accent))}
+.sbf-feature-pic{position:absolute;top:0;left:41cqw;height:100%;width:auto;max-width:46cqw;object-fit:contain;object-position:center top;pointer-events:none;user-select:none;-webkit-user-select:none}
+.sbf-feature-pic.day{display:none}
+body.day .sbf-feature-pic.night{display:none}
+body.day .sbf-feature-pic.day{display:block}
+.sbf-feature-empty{position:absolute;top:0;left:41cqw;width:24cqw;height:100%;display:grid;place-items:center;
+  border:1px dashed var(--border);border-radius:8px;color:var(--muted);
+  font-family:var(--ff-m, 'DM Mono', monospace);font-size:10px;letter-spacing:.2em;text-transform:uppercase}
+.sbf-feature-lockup{position:absolute;left:4cqw;top:12cqw;width:34cqw;z-index:2}
+.sbf-feature-kicker{font-family:var(--ff-m);font-size:1.15cqw;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-soft);
+  display:flex;align-items:center;gap:1cqw;margin-bottom:1cqw}
+.sbf-feature-kicker::before{content:'';width:2.6cqw;height:1px;background:currentColor;flex:none}
+.sbf-feature-title{font-family:var(--ff-h);font-weight:800;letter-spacing:-.01em;font-size:5.4cqw;line-height:1;color:var(--ink);margin:0;text-shadow:none}
+.sbf-feature-role{font-family:var(--ff-m);font-size:1.45cqw;line-height:1.5;margin-top:1.2cqw;color:var(--ink-soft)}
+.sbf-feature-quote{position:absolute;right:4cqw;top:12.5cqw;width:24cqw;z-index:2;margin:0;
+  font-family:var(--ff-h);font-style:italic;font-weight:500;font-size:1.5cqw;line-height:1.46;color:var(--ink);text-align:right}
+.sbf-feature-quote .accent,.sbf-feature-quote .red,.sbf-feature-quote b,.sbf-feature-quote strong{font-style:normal;font-weight:800;color:var(--hl)}
+.sbf-feature-title .accent,.sbf-feature-role .accent{color:var(--hl)}
+/* Flipped: the picture on the left, the name on the band's right end, the quote on its left. */
+.sbf-feature.is-flip .sbf-feature-pic,.sbf-feature.is-flip .sbf-feature-empty{left:auto;right:41cqw;object-position:center top}
+.sbf-feature.is-flip .sbf-feature-lockup{left:auto;right:4cqw;text-align:right}
+.sbf-feature.is-flip .sbf-feature-kicker{flex-direction:row-reverse}
+.sbf-feature.is-flip .sbf-feature-quote{right:auto;left:4cqw;text-align:left}
+/* While editing, an empty line shows what it is for. */
+.sbf-editing .sbf-feature [data-ph]:empty::after{content:attr(data-ph);opacity:.45;pointer-events:none}
+/* Narrow (a phone, a thin column): the picture large, the band across its roots, the name on
+   the band, the quote after the plate as words in the page's own ink. */
+@container (max-width:600px){
+  .sbf-feature-plate{aspect-ratio:auto;min-height:64cqw;overflow:hidden}
+  .sbf-feature-band{top:6cqw;height:46cqw}
+  /* The picture sets the plate's height here, so a wide one leaves no room under it. */
+  .sbf-feature-pic{position:relative;display:block;left:auto;top:auto;width:96cqw;height:auto;max-width:none;max-height:128cqw;margin:0 -4cqw 0 auto}
+  .sbf-feature-empty{left:auto;right:4cqw;width:40cqw}
+  .sbf-feature-lockup{left:5cqw;top:10cqw;width:58cqw}
+  .sbf-feature-kicker{font-size:2.6cqw}
+  .sbf-feature-title{font-size:10.5cqw}
+  .sbf-feature-role{font-size:3.2cqw}
+  .sbf-feature-quote{position:static;width:auto;margin-top:22px;font-size:15px;text-align:left;color:var(--text)}
+  .sbf-feature-quote .accent,.sbf-feature-quote .red,.sbf-feature-quote b,.sbf-feature-quote strong{color:var(--red)}
+  .sbf-feature.is-flip .sbf-feature-pic{right:auto;margin:0 auto 0 -4cqw}
+  .sbf-feature.is-flip .sbf-feature-empty{right:auto;left:4cqw}
+  .sbf-feature.is-flip .sbf-feature-lockup{left:auto;right:5cqw}
+  .sbf-feature.is-flip .sbf-feature-quote{text-align:right}
+}
+
 /* A section standing after an element of the page sits in its place: its width, a full row of a grid, a whole line of a row of buttons. */
 .sbf-block.sbf-inline{max-width:none;width:100%;margin:0;padding-left:0;padding-right:0;grid-column:1 / -1;flex:1 1 100%}
 .sbf-block.sbf-inline.p-s{padding-top:16px;padding-bottom:16px}

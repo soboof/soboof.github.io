@@ -261,15 +261,14 @@
     "superadobe": {
       "kind": "model",
       "model": "superadobe-complex.obj",
-      "color": "#d8c6a0",
+      "color": "#440e2d",
       "size": 1,
-      "interact": "none",
       "hover": "none",
       "sizePhone": 0.9,
-      "look": "shaded",
-      "solid": true,
-      "speed": 0,
-      "rotY": 1.8675
+      "speed": 0.2,
+      "rotY": -1.8326,
+      "look": "tint",
+      "yaw": -0.6981
     },
     "contact": {
       "kind": "figure",

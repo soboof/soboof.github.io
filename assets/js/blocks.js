@@ -4,7 +4,8 @@
    Studio's page editor can add sections of its own to a page, built on a
    grid: a section holds rows, a row holds columns on a 12-column grid, and a
    column holds items, each a heading, words, a card, a picture, a button, a
-   3D slot or a spacer (room between sections, a picture in it or none). They are
+   3D slot, a spacer (room between sections, a picture in it or none) or a
+   feature (a picture on a band, as Death Culture's plate). They are
    kept per page in data/site.json (`blocks`), and this file turns them into
    HTML in three places, so what is edited is exactly what is published:
 
@@ -45,6 +46,8 @@
   const num = (v, lo, hi, d) => (typeof v === 'number' && isFinite(v) ? Math.round(Math.min(hi, Math.max(lo, v))) : d);
   /** A spacer's picture as built: Death Culture's lino clouds (the homepage's, under its hero). */
   const CLOUDS = '/assets/img/death-culture/dc-clouds.png';
+  /** A feature's band as built: Death Culture's, gold printed from a block. */
+  const BAND = '/assets/img/death-culture/dc-band.png';
 
   /** A colour: '' (the theme's), a theme colour by name, or a #rrggbb picked by hand. */
   /** A layer: a whole number from -10 (behind the 3D models) to 10 (in front), or none (as built). */
@@ -146,6 +149,15 @@
            clouds): the picture at most `w` px across, `above` and `below` it in px. */
         return { t: 'spacer', src: cleanSrc(it.src), alt: str(it.alt, 160), w: num(it.w, 40, 1600, 620),
           above: num(it.above, 0, 400, 40), below: num(it.below, 0, 400, 40), ...base };
+      case 'feature':
+        /* A picture on a band, as Death Culture's plate (2026-12-04): the picture
+           (`src`, by night; `srcDay` by day, else the same) hanging through a band
+           (`band`, a picture, else plain in `color`), the title set on the band with
+           a small line above it and one under it, a quote on the band's other end.
+           `flip`: the title on the right. `ink`: the words on the band dark or light. */
+        return { t: 'feature', src: cleanSrc(it.src), srcDay: cleanSrc(it.srcDay), band: cleanSrc(it.band), alt: str(it.alt, 200),
+          kicker: str(it.kicker, 80), title: cleanHtml(it.title), role: cleanHtml(it.role), quote: cleanHtml(it.quote),
+          flip: !!it.flip, ink: pick(it.ink, ['dark', 'light'], 'dark'), ...base };
       default: return null;
     }
   }
@@ -224,6 +236,19 @@
         : edit ? '<span class="sbf-spacer-tag">Spacer</span>' : '';
       const side = { left: 'flex-start', right: 'flex-end' }[it.align] || '';
       return `<div class="sbf-item sbf-spacer"${pos}${style([['padding-top', it.above + 'px'], ['padding-bottom', it.below + 'px'], ['justify-content', side], ...zs])}>${img}</div>`;
+    }
+    if (it.t === 'feature') {
+      /* Its sizes are shares of its own width (blocks.css), so it holds together in any column. */
+      const ph = (name, text) => (edit ? ` data-ph="${esc(text)}"` : '');
+      const band = it.band ? `<img class="sbf-feature-band" src="${esc(it.band)}" alt="" aria-hidden="true" loading="lazy" decoding="async">` : '<div class="sbf-feature-band is-plain"></div>';
+      const pic = it.src ? `<img class="sbf-feature-pic${it.srcDay ? ' night' : ''}" src="${esc(it.src)}" alt="${esc(it.alt)}" loading="lazy" decoding="async">` +
+        (it.srcDay ? `<img class="sbf-feature-pic day" src="${esc(it.srcDay)}" alt="" aria-hidden="true" loading="lazy" decoding="async">` : '')
+        : edit ? '<div class="sbf-feature-empty">Picture</div>' : '';
+      const kick = it.kicker || edit ? `<div class="sbf-feature-kicker" data-bf="kicker"${ph('kicker', 'A small line')}>${esc(it.kicker)}</div>` : '';
+      const role = it.role || edit ? `<div class="sbf-feature-role" data-bf="role"${ph('role', 'A line under the title')}>${it.role || ''}</div>` : '';
+      const quote = it.quote || edit ? `<div class="sbf-feature-quote" data-bf="quote"${ph('quote', 'A quote, on the band\'s other end')}>${it.quote || ''}</div>` : '';
+      return `<div class="sbf-item sbf-feature${it.flip ? ' is-flip' : ''}${it.ink === 'light' ? ' ink-light' : ''}"${pos}${style([['--band', colorCss(it.color)], ...zs])}>` +
+        `<div class="sbf-feature-plate">${band}${pic}<div class="sbf-feature-lockup">${kick}<h2 class="sbf-feature-title" data-bf="title"${ph('title', 'Its title')}>${it.title || ''}</h2>${role}</div></div>${quote}</div>`;
     }
     if (it.t === 'image') {
       if (!it.src && !edit) return '';
@@ -309,6 +334,8 @@
     image: () => ({ t: 'image', src: '', alt: '', caption: '', ratio: '', fit: 'cover', radius: '', href: '', align: '', color: '' }),
     button: () => ({ t: 'button', label: 'A button', href: '', style: 'filled', size: 'm', align: '', color: '' }),
     spacer: () => ({ t: 'spacer', src: CLOUDS, alt: '', w: 620, above: 40, below: 40, align: '', color: '' }),
+    feature: () => ({ t: 'feature', src: '', srcDay: '', band: BAND, alt: '', kicker: '', title: 'Its title', role: 'A line under the title',
+      quote: 'A quote, on the band\'s other end.', flip: false, ink: 'dark', align: '', color: '' }),
   };
   const newSlot = id => ({ t: 'slot', id, h: 'm', align: '', color: '' });
   /** The slot ids sections already use, and the next one free (null when all three are taken). */
@@ -326,6 +353,7 @@
     'Picture and words': () => [[6, [NEW.image()]], [6, [NEW.heading(), NEW.text()]]],
     'Empty row': () => [[12, []]],
     'Spacer': () => [[12, [NEW.spacer()]]],
+    'Feature: a picture on a band': () => [[12, [NEW.feature()]]],
   };
   /** A starter's section, where it is not the usual one: a spacer runs the full width, its room its own. */
   const STARTER_SECTION = { Spacer: { width: 'full', pad: 'none' } };
@@ -335,6 +363,6 @@
       rows: [{ gap: 'm', align: 'start', cols: cols.map(([span, items]) => ({ span, items })) }] };
   }
 
-  return { cleanZ, TOKENS, TOKEN_NAMES, LAYOUTS, STARTERS, NEW, LIMITS, cleanHtml, cleanSrc, cleanHref, cleanColor, colorCss, cleanItem, cleanBlock, cleanBlocks,
+  return { cleanZ, TOKENS, TOKEN_NAMES, LAYOUTS, STARTERS, NEW, LIMITS, BAND, cleanHtml, cleanSrc, cleanHref, cleanColor, colorCss, cleanItem, cleanBlock, cleanBlocks,
     render, renderRows, renderItem, sectionAttrs, sectionSpan, placeInHtml, newBlock, newId, cleanSpan, spanCss, SLOT_IDS, newSlot, slotsIn, freeSlot, blockWith };
 });
