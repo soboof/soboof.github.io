@@ -1,7 +1,8 @@
 /* The Pythagoras Engine section's stage (2026-11-29): a formation built module
    by module as the page is scrolled. The stage holds the view (sticky, in a pin
-   two screens taller than it, build.js buildStage) and the scroll through
-   those two screens builds it: each module grows in where it was placed, in
+   two screens taller than it, build.js buildStage) and the scroll builds it,
+   from the section rising into view to the end of those two screens (START
+   below): each module grows in where it was placed, in
    the order it was placed, while the view turns half round it. Complete, the
    page goes on to the next section; scrolled back, it comes apart again. The
    shown progress eases after the scroll, so a wheel's steps read as a build.
@@ -15,7 +16,9 @@
    (home-scene.js: its chrome and ink), playing its motion with the keys made
    for it in Studio, and turning round to face the reader (the view goes on
    circling with the scroll; it keeps turning to face it). What it plays is kept with
-   the slots in data/site.json, as "pe-build": { figure, look, color, keys }. */
+   the slots in data/site.json, as "pe-build": { figure, look, color, keys, build },
+   `build` the formation it was fitted to (Studio's Formations tab marks it when the
+   stage is given another formation; that one ends as itself). */
 (function () {
   const stages = document.querySelectorAll('.pe-build');
   if (!stages.length || !window.THREE) return;
@@ -23,6 +26,7 @@
   const DONE = 0.9;     // built by 90% of the hold; the rest shows it whole
   const GROW = 1.5;     // a module grows over a module and a half of scroll
   const FACE = 4;      // how quickly the finished figure turns to face the reader
+  const START = 0.9;    // the build begins as the section's top rises past 90% of the view
   const finale = (() => { try { return (JSON.parse(document.getElementById('sbf-site').textContent).slots || {})['pe-build'] || null; } catch (e) { return null; } })();
   stages.forEach(stage);
 
@@ -45,6 +49,25 @@
     const mods = [];
     const centre = new THREE.Vector3();
     let reach = 1, half = 1, pad = 2, ready = false;
+
+    /* Turned by hand (2026-12-04, home-scene.js makeTurner), where Studio's
+       Formations tab says a visitor may (data-turn, build.js): a drag sideways
+       takes the view round the formation, up and down raises or lowers it, on
+       top of the build's own half turn; let go, it eases back to the build's.
+       Taken hold of where the formation is drawn (hitRect, from draw). */
+    let hitRect = null, wasShown = false;
+    const hv = new THREE.Vector3();
+    const turner = el.hasAttribute('data-turn') && window.SBF_SCENE && window.SBF_SCENE.turner ? window.SBF_SCENE.turner({
+      surface: el, hoverEl: el, hintParent: el,
+      hit: (x, y) => !!hitRect && x >= hitRect.l && x <= hitRect.r && y >= hitRect.t && y <= hitRect.b,
+      enabled: () => ready && onScreen,
+      hintAt: () => {
+        if (!hitRect) return null;
+        const er = el.getBoundingClientRect();
+        return { x: (hitRect.l + hitRect.r) / 2 - er.left, y: Math.min(er.height - 26, hitRect.b - er.top + 4) };
+      },
+      onMove: () => wake(),
+    }) : null;
 
     fetch(el.dataset.build).then(r => r.json()).then(data => {
       const box = new THREE.Box3();
@@ -73,7 +96,9 @@
       for (const m of data.modules) for (let i = 0; i < m.v.length; i += 3) reach = Math.max(reach, Math.hypot(m.v[i] - centre.x, m.v[i + 2] - centre.z));
       pad = String(mods.length).length;
       ready = true;
-      if (finale && finale.figure && window.SBF_SCENE && window.SBF_SCENE.loadFigure) alive(box);
+      // The figure was fitted to one formation: another one built here ends as itself.
+      const fitted = !finale || !finale.build || '/assets/models/' + finale.build === el.dataset.build;
+      if (finale && finale.figure && fitted && window.SBF_SCENE && window.SBF_SCENE.loadFigure) alive(box);
       size();
       shown = target();
       draw();
@@ -137,20 +162,22 @@
       cam.updateProjectionMatrix();
     }
 
-    /* How far through the hold the page is: 0 as the stage reaches the top,
-       1 as the pin lets it go. */
+    /* How far through the build the page is: 0 as the section's top rises past
+       START of the view (2026-12-03: so it is already building as the section
+       comes up, not only once the stage reaches the top), 1 as the pin lets it go. */
     function target() {
-      const top = parseFloat(getComputedStyle(el).top) || 0;
-      const span = pin.offsetHeight - el.offsetHeight;
-      if (span <= 0) return 1;
-      return Math.min(1, Math.max(0, (top - pin.getBoundingClientRect().top) / span));
+      const top = parseFloat(getComputedStyle(el).top) || 0;          // where the stage sticks
+      const span = pin.offsetHeight - el.offsetHeight;                 // the hold
+      const lead = Math.max(0, window.innerHeight * START - top);      // the rise before it sticks
+      if (span + lead <= 0) return 1;
+      return Math.min(1, Math.max(0, (top + lead - pin.getBoundingClientRect().top) / (span + lead)));
     }
 
     let shown = 0, viewTurn = 0.55;
     function draw() {
       const n = mods.length;
       const built = Math.min(1, shown / DONE) * (n - 1 + GROW);
-      let placed = 0;
+      let placed = 0, any = false;
       const done = whole();
       if (fig) fig.holder.visible = done;
       if (!done && fig) fig.yaw = 0;    // it turns to the reader from where the formation stood
@@ -158,6 +185,7 @@
         const k = Math.min(1, Math.max(0, (built - i) / GROW));
         const m = mods[i];
         m.visible = k > 0 && !done;
+        if (m.visible) any = true;
         if (k > 0) m.scale.setScalar(Math.max(0.0001, ease(k)));
         if (k >= 1) placed++;
       }
@@ -167,14 +195,37 @@
       if (bar) bar.style.transform = 'scaleX(' + (n ? placed / n : 0) + ')';
       // The view: a little above level, half round it over the hold, far enough
       // back that the whole formation fits whichever way it is turned (its
-      // nearest side counted, which perspective draws larger).
-      const turn = viewTurn = 0.55 + shown * Math.PI;
-      const up = 0.3;
+      // nearest side counted, which perspective draws larger). A hand's turn
+      // goes on top; the finished figure keeps facing the build's own view, so
+      // turning it by hand shows its sides.
+      viewTurn = 0.55 + shown * Math.PI;
+      const turn = viewTurn - (turner ? turner.yaw : 0);
+      const up = Math.min(1.25, Math.max(-0.3, 0.3 + (turner ? turner.pitch : 0)));
       const tv = Math.tan(cam.fov * Math.PI / 360), th = tv * cam.aspect;
-      const d = (Math.max((half * Math.cos(up) + reach * Math.sin(up)) / tv, reach / th) + reach * 0.5) * 1.06;
+      const d = (Math.max((half * Math.abs(Math.cos(up)) + reach * Math.abs(Math.sin(up))) / tv, reach / th) + reach * 0.5) * 1.06;
       cam.position.set(centre.x + d * Math.cos(up) * Math.sin(turn), centre.y + d * Math.sin(up), centre.z + d * Math.cos(up) * Math.cos(turn));
       cam.lookAt(centre);
       renderer.render(scene, cam);
+
+      // Where the formation is drawn, for a hand to take hold of it: its
+      // upright box (as far as it reaches round its axis) seen from here.
+      const shownNow = any || (done && !!fig);
+      hitRect = null;
+      if (shownNow && turner) {
+        const cr = canvas.getBoundingClientRect();
+        let l = Infinity, r = -Infinity, t = Infinity, b = -Infinity;
+        for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
+          hv.set(centre.x + sx * reach, centre.y + sy * half, centre.z + sz * reach).project(cam);
+          const px = cr.left + (hv.x + 1) / 2 * cr.width, py = cr.top + (1 - hv.y) / 2 * cr.height;
+          l = Math.min(l, px); r = Math.max(r, px); t = Math.min(t, py); b = Math.max(b, py);
+        }
+        hitRect = { l: Math.max(cr.left, l), r: Math.min(cr.right, r), t: Math.max(cr.top, t), b: Math.min(cr.bottom, b) };
+      }
+      if (turner) {
+        if (shownNow && !wasShown) turner.nudge();   // a touch screen: "drag to turn", once it shows
+        wasShown = shownNow;
+        turner.place();
+      }
     }
 
     /* Drawn only while on screen and only while the shown progress is still
@@ -188,9 +239,10 @@
       shown += (p - shown) * (1 - Math.exp(-dt * 9));
       if (Math.abs(p - shown) < 0.0005) shown = p;
       if (whole()) liven(dt);
+      if (turner) turner.step(dt);
       draw();
-      // Kept going while it is catching up with the scroll, and while the figure lives.
-      if ((shown !== p || whole()) && onScreen && !document.hidden) raf = requestAnimationFrame(tick);
+      // Kept going while it is catching up with the scroll, while the figure lives, and while a hand turns it.
+      if ((shown !== p || whole() || (turner && turner.busy())) && onScreen && !document.hidden) raf = requestAnimationFrame(tick);
     }
     function wake() {
       if (!ready || raf || !onScreen || document.hidden) return;

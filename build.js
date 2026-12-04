@@ -1114,7 +1114,8 @@ ${inHead ? rail('    ') : ''}    <div class="sec-sub">${sub(attr(p.body))}</div>
 }
 
 /** A project's formation, built module by module (assets/js/pe-build.js reads
-    the file), with the section's title and words in the stage it holds. */
+    the file), with the section's title and words in the stage it holds.
+    `build.turn` (Studio's Formations tab): a visitor can turn it by hand. */
 function buildStage(p, title, words) {
   const data = JSON.parse(fs.readFileSync(path.join(ROOT, '/assets/models', p.build.file), 'utf8'));
   const n = data.modules.length, pad = String(n).length;
@@ -1122,7 +1123,7 @@ function buildStage(p, title, words) {
      view (position: sticky) while those two screens are scrolled, and the
      scroll builds the formation. */
   return `  <div class="pe-build-pin" style="--n:${n}">
-    <div class="pe-build" data-build="/assets/models/${attr(p.build.file)}">
+    <div class="pe-build" data-build="/assets/models/${attr(p.build.file)}"${p.build.turn ? ' data-turn' : ''}>
 ${title}
       <div class="pe-build-view"><canvas class="pe-build-canvas" role="img" aria-label="The formation ${attr(p.build.name)}, built in ${attr(p.name)} module by module as the page is scrolled"></canvas></div>
 ${words}

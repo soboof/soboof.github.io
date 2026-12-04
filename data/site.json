@@ -8,7 +8,7 @@
           "after": "top",
           "bg": "",
           "width": "full",
-          "pad": "m",
+          "pad": "none",
           "rows": [
             {
               "gap": "m",
@@ -16,7 +16,18 @@
               "cols": [
                 {
                   "span": 12,
-                  "items": []
+                  "items": [
+                    {
+                      "t": "spacer",
+                      "src": "/assets/img/death-culture/dc-clouds.png",
+                      "alt": "",
+                      "w": 620,
+                      "above": 40,
+                      "below": 0,
+                      "align": "",
+                      "color": ""
+                    }
+                  ]
                 }
               ]
             }
@@ -64,6 +75,20 @@
           "night": {
             "mirror": "#e8d82c"
           }
+        }
+      },
+      "pos": {
+        "t:1h2lbgx": {
+          "dx": 47,
+          "dy": -210
+        },
+        "t:6pq4l3": {
+          "dx": 5,
+          "dy": -16
+        },
+        "t:uxohwf": {
+          "dx": 221,
+          "dy": -319
         }
       }
     }

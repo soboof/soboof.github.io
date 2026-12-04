@@ -605,6 +605,14 @@
     });
     const extra = Array.from(document.querySelectorAll('.sbf-slot[data-sbf-slot]'));
     ALL = STATES.concat(extra.map(el => ({ id: el.dataset.sbfSlot, color:[0.91,0.77,0.28], wire:0, rotY:0.005, label:'SHADED · GOLD', hex:'#e8c547', scale:1.0, v:'accent' })));
+    /* A slot whose model a visitor can turn by hand is marked, so its section lets
+       a touch screen's sideways drags through to it (TURN_CSS). */
+    const marks = own.map((o, i) => [STATES[i].id, o.railEl]).concat(extra.map(el => [el.dataset.sbfSlot, el]));
+    for (const [id, el] of marks) {
+      if (!el) continue;
+      const on = !!(SLOTS[id] && SLOTS[id].hand && !SLOTS[id].hidden);
+      if (el.hasAttribute('data-sbf-hand') !== on) el.toggleAttribute('data-sbf-hand', on);
+    }
     return own.concat(extra.map(el => ({ sectEl: el.closest('section'), railEl: el })));
   }
   let sections = getSections();
@@ -757,6 +765,183 @@
   let pointer = null;
   window.addEventListener('pointermove', e => { pointer = { x: e.clientX, y: e.clientY }; }, { passive: true });
   document.addEventListener('mouseout', e => { if (!e.relatedTarget) pointer = null; });
+
+  /* ── turning a model by hand (2026-12-04) ─────────────────────────────────
+     A visitor can take hold of the model the page shows and turn it: dragged
+     sideways it turns round, up and down (a mouse or a pen) it tips, on top of
+     whatever the page is doing with it (the scroll's turn, its own spin, the
+     build stage's half turn). The wheel always scrolls the page. On a touch
+     screen an upright swipe scrolls the page and a sideways one turns the model:
+     in a section a model stands in the page lets only upright panning (and
+     pinching) through (touch-action, TURN_CSS). Let go, it runs on a little, then eases
+     back the short way to where the page had it. A grab hand over it, and until
+     the visitor's first turn a small "drag to turn" under it, say it can be
+     turned. Only where Studio says so: a slot's "Visitors can turn it by hand"
+     (`hand: true`), the build stage's in the Formations tab (data-turn). Off
+     while Studio edits the page. makeTurner is shared with the build stage
+     (pe-build.js) as window.SBF_SCENE.turner. */
+  const TURN_CSS = [
+    '.sbf-turn-hover,.sbf-turn-hover *{cursor:grab}',
+    '.sbf-turn-hover :is(a,button,input,select,textarea,label,summary,[contenteditable]),.sbf-turn-hover :is(a,button) *{cursor:pointer}',
+    '.sbf-turn-drag,.sbf-turn-drag *{cursor:grabbing!important;-webkit-user-select:none!important;user-select:none!important}',
+    // Upright panning only, in a section whose model a visitor can turn (its slot
+    // marked data-sbf-hand, markHands; the rails themselves stay out of the way of
+    // the words and links over them). Two rules: a browser without :has() drops
+    // only the first.
+    'html:not(.sbf-editing) :is(section,.hero):has([data-sbf-hand]){touch-action:pan-y pinch-zoom}',
+    'html:not(.sbf-editing) .pe-build[data-turn]{touch-action:pan-y pinch-zoom}',
+    '.sbf-turn-hint{position:fixed;left:0;top:0;z-index:3;pointer-events:none;white-space:nowrap;font-family:var(--ff-m,monospace);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:rgba(var(--accent-night-rgb,232,197,71),.62);opacity:0;transition:opacity .35s}',
+    '.sbf-turn-hint.on{opacity:1}',
+    'body.day .sbf-turn-hint{color:rgba(var(--accent-day-rgb,107,78,163),.7)}',
+    '.pe-build .sbf-turn-hint{position:absolute;z-index:2}',
+    '@media print{.sbf-turn-hint{display:none}}',
+  ].join('\n');
+  if (!document.getElementById('sbf-turn-css')) {
+    const st = document.createElement('style');
+    st.id = 'sbf-turn-css';
+    st.textContent = TURN_CSS;
+    document.head.appendChild(st);
+  }
+  const editing = () => document.documentElement.classList.contains('sbf-editing');
+  /* What a press on keeps for itself: links, buttons, fields, Studio's own. */
+  const NOT_TURN = 'a,button,input,select,textarea,label,summary,[contenteditable],.sbf-ui,.sbf-turn-off';
+  const turned = () => { try { return sessionStorage.getItem('sbf-turned') === '1'; } catch (e) { return false; } };
+  const wrapPi = a => ((a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+  /**
+   * o.surface    where a press starts (an element, or the document)
+   * o.hit(x, y, target)  is the point (client px) on the model?
+   * o.enabled()  may it be turned now? (optional)
+   * o.hoverEl    what wears the grab hand (default: <html>)
+   * o.hintParent where the "drag to turn" goes (default: <body>, fixed)
+   * o.hintAt()   { x, y } for it, in hintParent's px, or null (not shown)
+   * o.onMove()   a frame wanted (a stage that draws only when asked)
+   * Call step(dt) once a frame and add .yaw / .pitch to the model's turn.
+   */
+  function makeTurner(o) {
+    const K = 0.0105;          // radians per pixel dragged
+    const TIP = 0.75;          // how far up or down it tips
+    const HOLD = 1.4;          // seconds it stays as left before easing back
+    const VMAX = 9;            // fastest run-on after a flick, radians a second
+    const t = { yaw: 0, pitch: 0, vy: 0, vp: 0, idle: 0, drag: null, hover: false, showUntil: 0, noClick: 0 };
+    const hoverEl = o.hoverEl || document.documentElement;
+    const coarse = window.matchMedia ? window.matchMedia('(pointer: coarse)') : { matches: false };
+    const hint = document.createElement('div');
+    hint.className = 'sbf-turn-hint';
+    hint.setAttribute('aria-hidden', 'true');
+    hint.setAttribute('data-sbf-skip', '');
+    hint.textContent = '⟲ drag to turn';
+    (o.hintParent || document.body).appendChild(hint);
+    const clampTip = p => Math.max(-TIP, Math.min(TIP, p));
+    const may = e => !editing() && (!o.enabled || o.enabled()) && !(e.target && e.target.closest && e.target.closest(NOT_TURN));
+    const want = () => { if (o.onMove) o.onMove(); };
+
+    o.surface.addEventListener('pointerdown', e => {
+      if (e.sbfTurn || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      if (!may(e) || !o.hit(e.clientX, e.clientY, e.target)) return;
+      e.sbfTurn = true;   // taken: a turner further out leaves it
+      t.drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, at: performance.now(), live: false, touch: e.pointerType === 'touch' };
+      t.vy = t.vp = 0;
+      if (!t.drag.touch) e.preventDefault();   // no text selected under it
+    });
+    window.addEventListener('pointermove', e => {
+      const d = t.drag;
+      if (d && e.pointerId === d.id) {
+        if (!d.live) {
+          const tx = e.clientX - d.x0, ty = e.clientY - d.y0;
+          if (Math.hypot(tx, ty) < (d.touch ? 8 : 4)) return;
+          if (d.touch && Math.abs(ty) > Math.abs(tx)) { t.drag = null; return; }   // an upright swipe: the page's
+          d.live = true;
+          hoverEl.classList.add('sbf-turn-drag');
+          try { sessionStorage.setItem('sbf-turned', '1'); } catch (err) { /* private mode */ }
+        }
+        const now = performance.now(), dts = Math.max(0.008, (now - d.at) / 1000);
+        const dx = (e.clientX - d.x) * K, dy = d.touch ? 0 : (e.clientY - d.y) * K;
+        t.yaw += dx;
+        t.pitch = clampTip(t.pitch + dy);
+        // How fast it goes when let go: a flick runs on, but no wilder than a turn or so.
+        t.vy = Math.max(-VMAX, Math.min(VMAX, t.vy * 0.4 + (dx / dts) * 0.6));
+        t.vp = Math.max(-VMAX / 3, Math.min(VMAX / 3, t.vp * 0.4 + (dy / dts) * 0.6));
+        d.x = e.clientX; d.y = e.clientY; d.at = now; t.idle = 0;
+        want();
+        return;
+      }
+      if (t.drag || (e.pointerType !== 'mouse' && e.pointerType !== 'pen')) return;
+      const over = may(e) && o.hit(e.clientX, e.clientY, e.target);
+      if (over !== t.hover) { t.hover = over; hoverEl.classList.toggle('sbf-turn-hover', over); want(); }
+    }, { passive: true });
+    const end = e => {
+      const d = t.drag;
+      if (!d || e.pointerId !== d.id) return;
+      t.drag = null;
+      hoverEl.classList.remove('sbf-turn-drag');
+      if (d.live) t.noClick = performance.now() + 250;   // the click a drag ends in is not a click
+      // A hand held still before letting go, a cancelled touch, or reduced motion: no run-on.
+      if (!d.live || e.type === 'pointercancel' || still || performance.now() - d.at > 90) t.vy = t.vp = 0;
+      t.idle = 0;
+      want();
+    };
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+    window.addEventListener('click', e => { if (performance.now() < t.noClick) { e.preventDefault(); e.stopPropagation(); } }, true);
+
+    return {
+      get yaw() { return t.yaw; },
+      get pitch() { return t.pitch; },
+      step(dt) {
+        if (t.drag) return this;
+        if (t.vy || t.vp) {
+          t.yaw += t.vy * dt;
+          t.pitch = clampTip(t.pitch + t.vp * dt);
+          const f = Math.exp(-dt * 4.5);
+          t.vy *= f; t.vp *= f;
+          if (Math.abs(t.vy) < 0.02 && Math.abs(t.vp) < 0.02) t.vy = t.vp = 0;
+        } else if (t.yaw || t.pitch) {
+          t.idle += dt;
+          if (t.idle > HOLD) {
+            t.yaw = wrapPi(t.yaw);   // the short way back
+            const f = Math.exp(-dt * 2.4);
+            t.yaw *= f; t.pitch *= f;
+            if (Math.abs(t.yaw) < 1e-3 && Math.abs(t.pitch) < 1e-3) t.yaw = t.pitch = 0;
+          }
+        }
+        return this;
+      },
+      /** Still moving, or held: a stage that draws only when asked keeps drawing. */
+      busy: () => !!(t.drag || t.yaw || t.pitch || t.vy || t.vp || performance.now() < t.showUntil),
+      reset() { t.yaw = t.pitch = t.vy = t.vp = 0; t.drag = null; hoverEl.classList.remove('sbf-turn-drag'); },
+      /** On a touch screen, until the first turn: show "drag to turn" a moment (a model just come into view). */
+      nudge() { if (coarse.matches && !turned()) t.showUntil = performance.now() + 3200; },
+      /** Put "drag to turn" under the model (once a frame, from the owner's draw). */
+      place() {
+        const p = o.hintAt ? o.hintAt() : null;
+        const on = !!p && !t.drag && !editing() && !turned() && (t.hover || performance.now() < t.showUntil);
+        if (p) hint.style.transform = 'translate(' + Math.round(p.x) + 'px,' + Math.round(p.y) + 'px) translate(-50%,0)';
+        if (hint.classList.contains('on') !== on) hint.classList.toggle('on', on);
+      },
+    };
+  }
+
+  /* The scene's own model: taken hold of where it is drawn, a circle round
+     where it stands as big as it is drawn (worked out each frame, below). The
+     build stage keeps its own (pe-build.js). */
+  const handHit = { on: false, x: 0, y: 0, r: 0, rail: null };
+  /* Not taken hold of through the build stage (its own), nor through running
+     words over the model (they stay for selecting). */
+  const HAND_SKIP = '.pe-build,p,li,blockquote,figcaption,pre,code';
+  const handTurn = makeTurner({
+    surface: document,
+    hit: (x, y, target) => handHit.on && !(target && target.closest && target.closest(HAND_SKIP)) && Math.hypot(x - handHit.x, y - handHit.y) < handHit.r,
+    enabled: () => !pose.slot,
+    hintAt: () => {
+      if (!handHit.on) return null;
+      let y = handHit.y + handHit.r * 0.9;
+      // Inside the slot's own frame, not over the words under it.
+      if (handHit.rail) { const b = handHit.rail.getBoundingClientRect(); if (b.height > 60) y = Math.min(y, b.bottom - 26); }
+      return { x: handHit.x, y: Math.min(window.innerHeight - 22, y) };
+    },
+  });
+  let handSlot = null, handNudged = false;
+  const handV = new THREE.Vector3();
 
   /* One thing at a time: a reaction (spin, grow, nod, hop, a clip once, its own
      motion once), or a look at an element, on the slot in view. */
@@ -1043,6 +1228,20 @@
     root.rotation.y = cur.yaw + (rk === 'spin' ? Math.PI * 2 * (rt * rt * (3 - 2 * rt)) : 0);
     root.rotation.x = cur.pitch + (rk === 'nod' ? 0.35 * Math.sin(Math.PI * 2 * rt) * (1 - rt) : 0);
     root.rotation.y += pYaw;
+    /* Turned by hand (makeTurner): on top of all that. A new slot starts square. */
+    if (handSlot !== baseTgt.id) { handSlot = baseTgt.id; handTurn.reset(); handNudged = false; }
+    handTurn.step(dt);
+    root.rotation.y += handTurn.yaw;
+    root.rotation.x += handTurn.pitch;
+    /* Where a hand can take hold of it: round where it stands, as big as it is drawn. */
+    handV.copy(root.position).project(cam);
+    handHit.x = (handV.x + 1) / 2 * window.innerWidth;
+    handHit.y = (1 - handV.y) / 2 * window.innerHeight;
+    handHit.r = 2.3 * root.scale.x * window.innerHeight / visDims().visH * 1.05;
+    handHit.on = !!(s && s.hand && !s.hidden && shown.ready && shown.vis > 0.6 && handHit.r > 12);
+    handHit.rail = railGone ? null : sections[idx].railEl;
+    if (handHit.on && !handNudged) { handNudged = true; handTurn.nudge(); }   // a touch screen: "drag to turn", once it shows
+    handTurn.place();
 
     /* Its look. */
     const clipOn = !!(s && s.clip) && setClipPlanes(sections[idx].railEl);
@@ -1377,9 +1576,11 @@
     figures: () => loadCast().then(c => c.map(x => ({ id: x.file.replace(/\.gltf$/, ''), name: x.name, clips: Object.keys(x.clips || {}), play: x.play }))),
     getSlots: () => SLOTS,
     /** Put a draft of the slots on the page as it is drawn. */
-    setSlots(slots) { SLOTS = slots || {}; },
+    setSlots(slots) { SLOTS = slots || {}; sections = getSections(); },
     active: () => (ALL[activeIndex()] || STATES[0]).id,
     trigger,
+    /* Turning a model by hand, for the build stage (pe-build.js): see makeTurner. */
+    turner: makeTurner,
     /* For the Pythagoras Engine section's build stage (pe-build.js): a figure from
        the cast, dressed in this scene's chrome and ink, and its keys sampled as here. */
     loadFigure: name => Promise.all([loadCast(), loadLoader()]).then(([cast]) => new Promise((res, rej) =>
