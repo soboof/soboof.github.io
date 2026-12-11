@@ -1,9 +1,12 @@
 /* The Pythagoras Engine section's stage (2026-11-29): a formation built module
    by module as the page is scrolled. The stage holds the view (sticky, in a pin
-   two screens taller than it, build.js buildStage) and the scroll builds it,
-   from the section rising into view to the end of those two screens (START
-   below): each module grows in where it was placed, in
-   the order it was placed, while the view turns half round it. Complete, the
+   three quarters of a screen taller than it, index.css .pe-build-pin; 2026-12-04:
+   was two screens, too long a build) and the scroll builds it, from the section
+   rising into view (START below) to DONE of the way through that hold: each
+   module grows in where it was placed, in
+   the order it was placed, while the view turns half round it, ending on its
+   front (2026-12-04: the figure's front, from the cast; so the figure that
+   takes its place already faces the reader and need not turn). Complete, the
    page goes on to the next section; scrolled back, it comes apart again. The
    shown progress eases after the scroll, so a wheel's steps read as a build.
 
@@ -23,10 +26,12 @@
   const stages = document.querySelectorAll('.pe-build');
   if (!stages.length || !window.THREE) return;
   const ease = t => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
-  const DONE = 0.9;     // built by 90% of the hold; the rest shows it whole
+  const DONE = 0.8;     // built by 80% of the way; the rest shows it whole before the page goes on
   const GROW = 1.5;     // a module grows over a module and a half of scroll
   const FACE = 4;      // how quickly the finished figure turns to face the reader
   const START = 0.9;    // the build begins as the section's top rises past 90% of the view
+  const CATCH = 12;     // how quickly the shown build catches up with the scroll (per second; was 9)
+  const TURN = Math.PI; // how far the view goes round the formation while it is built
   const finale = (() => { try { return (JSON.parse(document.getElementById('sbf-site').textContent).slots || {})['pe-build'] || null; } catch (e) { return null; } })();
   stages.forEach(stage);
 
@@ -133,6 +138,7 @@
           k.bones.length === bones.length && k.bones.every((n, i) => n === bones[i].name));
         fig = { holder, mixer, dress, bones, rest: bones.map(b => b.quaternion.clone()), keys: keyed ? k : null,
           q: bones.map(() => new THREE.Quaternion()), kt: 0, yaw: 0, front: (info.turn || 0) + Math.PI };
+        aimAt(-fig.front);   // the view that sees the figure's front, as it stands at yaw 0 where the formation stood
         draw(); wake();
       }).catch(e => console.warn('pe-build: the figure did not load', e));
     }
@@ -173,7 +179,17 @@
       return Math.min(1, Math.max(0, (top + lead - pin.getBoundingClientRect().top) / (span + lead)));
     }
 
-    let shown = 0, viewTurn = 0.55;
+    /* Where the view's turn ends, as the last module is placed: the figure's
+       front where there is one (its front is known once it has loaded: the
+       end eases over to it if the stage is in view by then), otherwise half
+       round from where the view started before 2026-12-04. */
+    let shown = 0, endAim = 0.55 + TURN, endTurn = endAim;
+    let viewTurn = endTurn - TURN;
+    function aimAt(a) {
+      a += Math.PI * 2 * Math.round((endTurn - a) / (Math.PI * 2));   // the short way round
+      endAim = a;
+      if (!onScreen || !ready) endTurn = a;
+    }
     function draw() {
       const n = mods.length;
       const built = Math.min(1, shown / DONE) * (n - 1 + GROW);
@@ -193,12 +209,12 @@
       if (countEl) countEl.textContent = String(placed).padStart(pad, '0');
       const bar = el.querySelector('.pe-build-bar i');
       if (bar) bar.style.transform = 'scaleX(' + (n ? placed / n : 0) + ')';
-      // The view: a little above level, half round it over the hold, far enough
-      // back that the whole formation fits whichever way it is turned (its
-      // nearest side counted, which perspective draws larger). A hand's turn
-      // goes on top; the finished figure keeps facing the build's own view, so
-      // turning it by hand shows its sides.
-      viewTurn = 0.55 + shown * Math.PI;
+      // The view: a little above level, half round it while it is built, ending
+      // on its front and staying there; far enough back that the whole formation
+      // fits whichever way it is turned (its nearest side counted, which
+      // perspective draws larger). A hand's turn goes on top; the finished figure
+      // keeps facing the build's own view, so turning it by hand shows its sides.
+      viewTurn = endTurn - TURN * (1 - Math.min(1, shown / DONE));
       const turn = viewTurn - (turner ? turner.yaw : 0);
       const up = Math.min(1.25, Math.max(-0.3, 0.3 + (turner ? turner.pitch : 0)));
       const tv = Math.tan(cam.fov * Math.PI / 360), th = tv * cam.aspect;
@@ -236,13 +252,17 @@
       const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
       last = now;
       const p = target();
-      shown += (p - shown) * (1 - Math.exp(-dt * 9));
+      shown += (p - shown) * (1 - Math.exp(-dt * CATCH));
       if (Math.abs(p - shown) < 0.0005) shown = p;
+      if (endTurn !== endAim) {
+        endTurn += (endAim - endTurn) * (1 - Math.exp(-dt * 3));
+        if (Math.abs(endAim - endTurn) < 0.001) endTurn = endAim;
+      }
       if (whole()) liven(dt);
       if (turner) turner.step(dt);
       draw();
       // Kept going while it is catching up with the scroll, while the figure lives, and while a hand turns it.
-      if ((shown !== p || whole() || (turner && turner.busy())) && onScreen && !document.hidden) raf = requestAnimationFrame(tick);
+      if ((shown !== p || endTurn !== endAim || whole() || (turner && turner.busy())) && onScreen && !document.hidden) raf = requestAnimationFrame(tick);
     }
     function wake() {
       if (!ready || raf || !onScreen || document.hidden) return;

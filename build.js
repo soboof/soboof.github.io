@@ -1119,9 +1119,9 @@ ${inHead ? rail('    ') : ''}    <div class="sec-sub">${sub(attr(p.body))}</div>
 function buildStage(p, title, words) {
   const data = JSON.parse(fs.readFileSync(path.join(ROOT, '/assets/models', p.build.file), 'utf8'));
   const n = data.modules.length, pad = String(n).length;
-  /* The pin is the stage's height and two screens more: the stage holds the
-     view (position: sticky) while those two screens are scrolled, and the
-     scroll builds the formation. */
+  /* The pin is the stage's height and three quarters of a screen more
+     (index.css .pe-build-pin): the stage holds the view (position: sticky)
+     while those are scrolled, and the scroll builds the formation. */
   return `  <div class="pe-build-pin" style="--n:${n}">
     <div class="pe-build" data-build="/assets/models/${attr(p.build.file)}"${p.build.turn ? ' data-turn' : ''}>
 ${title}

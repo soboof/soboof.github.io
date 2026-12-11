@@ -1159,9 +1159,10 @@ body.day .hero-mark-owl path,body.day .hero-mark-owl circle{fill:rgb(var(--accen
 /* The Pythagoras Engine section's stage (2026-11-29): a formation built module
    by module (assets/js/pe-build.js, build.js buildStage), in place of the three
    cards, with no frame and no background. The stage holds the view (sticky,
-   under the bar) while two screens are scrolled, and the scroll builds it;
-   complete, the page goes on to the next section. */
-.pe-build-pin{--bar:calc(60px + env(safe-area-inset-top, 0px) + var(--le-bar, 0px));position:relative;height:calc(100vh - var(--bar) + 200vh);height:calc(100svh - var(--bar) + 200svh)}
+   under the bar) while three quarters of a screen are scrolled (2026-12-04: was
+   two, too long a build), and the scroll builds it; complete, the page goes on
+   to the next section. */
+.pe-build-pin{--bar:calc(60px + env(safe-area-inset-top, 0px) + var(--le-bar, 0px));position:relative;height:calc(100vh - var(--bar) + 75vh);height:calc(100svh - var(--bar) + 75svh)}
 .pe-build{position:sticky;top:var(--bar);height:calc(100vh - var(--bar));height:calc(100svh - var(--bar));box-sizing:border-box;
   display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;padding:26px 0 30px}
 /* Desktop: the formation fills the stage; the title at its top left and the words at
