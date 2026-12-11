@@ -60,14 +60,13 @@ module.exports = [
     key:    'PE · SOFTWARE',
     status: 'LIVE',
     name:   'Pythagoras Engine',
-    role:   'Procedural polyhedron builder',
-    body:   'The studio’s modular logic, running as software. Snap polyhedra face to ' +
-            'face — tetrahedra, Johnson solids, prisms and cupolas — set height and ' +
-            'rotation, then export the form you grew. The bodies behind Mirbreak ' +
-            'are grown here.',
+    role:   'Polyhedral building blocks for 3D design',
+    body:   'The studio’s modular logic, as software: 57 polyhedral modules with one ' +
+            'edge length. Select a face, choose a polyhedron, place or carve. The ' +
+            'bodies behind Mirbreak are built here.',
     meta:   ['WEB', 'THREE.JS', 'FREE'],
-    href:   'https://pythagorasengine.com/builder',
-    cta:    'Open the builder',
+    href:   'https://pythagorasengine.com/form',
+    cta:    'Open the Form',
     accent: 'var(--mirror)',
     logo:   'pythagoras-engine-logo.svg',
     external: true,
