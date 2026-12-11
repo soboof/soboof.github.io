@@ -265,6 +265,20 @@
           "dy": -62
         }
       }
+    },
+    "mirbreak": {
+      "span": {
+        "t:v7szfx": {
+          "w": 175,
+          "dir": "right"
+        }
+      },
+      "del": [
+        "t:cq4gqc",
+        "t:1ye14e7",
+        "c:1kkm5du",
+        "t:saz9nm"
+      ]
     }
   },
   "slots": {
