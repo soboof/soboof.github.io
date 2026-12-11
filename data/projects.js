@@ -82,11 +82,8 @@ module.exports = [
     key:    'MB · SCULPTURE',
     status: '{{ARTWORKS}} PIECES',
     name:   'Mirbreak',
-    role:   'Mirrored modular sculptures',
-    body:   'Hand-cut mirror tiles mounted on modular 3D-printed bodies grown in the ' +
-            'Pythagoras Engine, using the centuries-old Ayeneh-Kari technique. Every ' +
-            'face holds a triangular fragment of the room, so the piece changes as ' +
-            'you move around it.',
+    role:   'broken mirrors',
+    body:   'crystalized formations brought to reality desinged in Pythagoras Engine, 3D printed and covered in mirrors.&nbsp;',
     meta:   ['MIRROR', 'PLA', 'ONE-OFF'],
     href:   '/mirbreak/',
     cta:    'See the gallery',
@@ -149,9 +146,7 @@ module.exports = [
     status: 'FREE · OPEN SOURCE',
     name:   'SuperAdobe Generator',
     role:   'Earthbag dome designer & material calculator',
-    body:   'Procedural design at building scale. Lay out a complex of domes, ' +
-            'vaults and cylinders on a scan of your own land, watch it rise course by ' +
-            'course, and get back the sack, wire, fill and plaster it will take.',
+    body:   '<a href="https://en.wikipedia.org/wiki/Superadobe">Superadobe </a>is a sustainable form of construction using earthbag. The technique uses layered long fabric tubes or bags filled with earth to form a compression structure.<br>The SuperAdobe Generator is a free procedural design system that users can plan earthbag structures.',
     meta:   ['WEB', 'EARTHBAG', 'FREE'],
     href:   'https://soboof.com/superadobe-generator/',
     cta:    'Open the generator',
