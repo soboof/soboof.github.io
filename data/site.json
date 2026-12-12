@@ -32,43 +32,6 @@
               ]
             }
           ]
-        },
-        {
-          "id": "b-g6zm9sy",
-          "after": "el:t:l5grqc",
-          "bg": "",
-          "width": "site",
-          "pad": "s",
-          "rows": [
-            {
-              "gap": "m",
-              "align": "start",
-              "cols": [
-                {
-                  "span": 12,
-                  "items": [
-                    {
-                      "t": "spacer",
-                      "src": "",
-                      "alt": "",
-                      "w": 140,
-                      "above": 40,
-                      "below": 40,
-                      "align": "",
-                      "color": ""
-                    },
-                    {
-                      "t": "text",
-                      "html": "Soboof is a humanity-centered design studio in Leeuwarden, founded and run by <span class=\"accent\">Soby Farahat</span>. It works across 3D form, graphics, software and fabrication, and it starts every project from a person rather than a product: the work is made to be built with, not simply bought.Studio use AI but not for imagery or writing but only as a code interpreter to make tools that humans can use without AI, it's our studio's policy to share any digital tool or software it creates to the public domain for <span class=\"accent\">free.&nbsp;</span>",
-                      "size": "",
-                      "align": "",
-                      "color": ""
-                    }
-                  ]
-                }
-              ]
-            }
-          ]
         }
       ],
       "layout": {
@@ -135,19 +98,18 @@
           "dx": 559,
           "dy": 415
         },
-        "t:l5grqc": {
-          "dy": 93
-        },
         "t:11q11mg": {
           "dy": 124
         },
         "t:1n3kzhm": {
           "dy": 123
+        },
+        "t:1h37a1t": {
+          "dy": 93
         }
       },
       "del": [
-        "t:okjycl",
-        "t:l5grqc"
+        "t:okjycl"
       ]
     },
     "printing-lab": {
